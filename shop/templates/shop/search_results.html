@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}جستجوی "{{ query }}" - نتایج جستجو | SazAra{% endblock %}
+
+{% block meta_description %}نتایج جستجو برای "{{ query }}" در فروشگاه سازآرا ✓ {{ results_count }} محصول پیدا شد ✓ خرید آنلاین سازهای موسیقی با بهترین قیمت{% endblock %}
+
+{% block content %}
+    <div class="container mt-5 pt-4">
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="text-warning mb-3">جستجو</h1>
+                <form method="get" action="{% url 'search' %}" class="d-flex mb-4 position-relative" role="search">
+                    <input type="text" name="q" value="{{ query }}"
+                           class="form-control bg-dark text-white border-warning pe-5"
+                           placeholder="چه محصولی دنبالش هستید؟..."
+                           style="border-radius: 25px 0 0 25px;"
+                           id="searchInput"
+                           aria-label="عبارت جستجو">
+
+                    <button type="button" class="btn-close-input position-absolute top-50 translate-middle-y"
+                            style="right: 15px; z-index: 5; display: none;"
+                            onclick="clearSearchInput()"
+                            aria-label="پاک کردن متن جستجو">
+                        <i class="bi bi-x text-muted"></i>
+                    </button>
+
+                    <button type="submit" class="btn btn-warning"
+                            style="border-radius: 0 25px 25px 0;"
+                            aria-label="انجام جستجو">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+
+                <!-- تاریخچه جستجو  -->
+                <div class="row mb-5">
+                    <div class="col-12">
+                        <div class="search-history-minimal">
+                            <h2 class="text-light mb-3 opacity-75">
+                                <i class="bi bi-clock-history me-2"></i>جستجوهای اخیر
+                            </h2>
+                            <div id="historyList" class="history-list-minimal">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نتایج جستجو -->
+                {% if products and query %}
+                    <div class="row">
+                        <div class="col-12">
+                            <h2 class="text-white mb-4">
+                                نتایج جستجو برای "{{ query }}"
+                                <span class="badge bg-warning text-dark me-2">{{ results_count }} نتیجه</span>
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        {% for product in products %}
+                            <div class="col-6 col-sm-4 col-md-4 col-lg-3 col-xl-2 mb-4">
+                                <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none">
+                                    <div class="product-card h-100">
+                                        <div class="product-image position-relative">
+                                            <img src="{{ product.image.url }}" alt="{{ product.name }} - {{ product.category }}"
+                                                 class="img-fluid w-100 search-product-image">
+                                            <!-- آیکون علاقه‌مندی -->
+                                            <a href="{% url 'simple_wishlist' product.id %}"
+                                               class="wishlist-icon position-absolute top-0 start-0 m-2 text-decoration-none"
+                                               aria-label="افزودن {{ product.name }} به علاقه‌مندی‌ها">
+                                                {% if product.id in wishlist_status %}
+                                                    <i class="bi bi-heart-fill text-danger search-wishlist-icon"></i>
+                                                {% else %}
+                                                    <i class="bi bi-heart text-white search-wishlist-icon"></i>
+                                                {% endif %}
+                                            </a>
+                                            {% if product.is_new %}
+                                                <span class="product-badge new position-absolute top-0 end-0 m-2 search-product-badge">جدید</span>
+                                            {% elif product.discount_percent %}
+                                                <span class="product-badge discount position-absolute top-0 end-0 m-2 search-product-badge">{{ product.discount_percent }}٪</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="product-info p-2 d-flex flex-column">
+                                            <h3 class="product-title text-white mb-1 search-product-title">
+                                                {{ product.name }}
+                                            </h3>
+                                            <p class="product-category text-muted small mb-2 search-product-category">{{ product.category }}</p>
+                                            <div class="product-price mb-2">
+                                                {% if product.discount_percent %}
+                                                    <span class="old-price text-muted small text-decoration-line-through search-old-price">{{ product.price }} تومان</span>
+                                                    <span class="current-price text-warning fw-bold d-block search-current-price">{{ product.discounted_price }} تومان</span>
+                                                {% else %}
+                                                    <span class="current-price text-warning fw-bold search-current-price">{{ product.price }} تومان</span>
+                                                {% endif %}
+                                            </div>
+                                            <button class="btn-add-to-cart btn btn-warning btn-sm mt-auto search-add-to-cart-btn"
+                                                    onclick="addToCart({{ product.id }}, '{{ product.name }}')"
+                                                    aria-label="افزودن {{ product.name }} به سبد خرید">
+                                                افزودن به سبد خرید
+                                            </button>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% elif query %}
+                    <!-- حالت بدون نتیجه -->
+                    <div class="text-center py-5">
+                        <i class="bi bi-search display-1 text-muted" aria-hidden="true"></i>
+                        <h2 class="text-muted mt-3">نتیجه‌ای یافت نشد</h2>
+                        <p class="text-light">محصولی با عبارت "{{ query }}" پیدا نکردیم</p>
+                        <a href="{% url 'index' %}" class="btn btn-warning">بازگشت به فروشگاه</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

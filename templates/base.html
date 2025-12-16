@@ -1,0 +1,230 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- متا تگ‌های سئو -->
+    <title>{% block title %}فروشگاه اینترنتی سازهای موسیقی | سازآرا | خرید آنلاین ساز{% endblock %}</title>
+    <meta name="description"
+          content="{% block meta_description %}خرید آنلاین انواع سازهای موسیقی ✓ گیتار، پیانو، درام، میکروفون، تجهیزات استودیو ✓ ارسال رایگان ✓ ضمانت اصل بودن کالا ✓ بهترین قیمت در فروشگاه سازآرا{% endblock %}">
+    <meta name="keywords"
+          content="خرید ساز, فروشگاه موسیقی, گیتار, پیانو, درام, میکروفون, ساز ایرانی, ساز خارجی, قیمت ساز">
+    <meta name="author" content="سازآرا">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="فروشگاه اینترنتی سازهای موسیقی | سازآرا">
+    <meta property="og:description" content="خرید آنلاین انواع سازهای موسیقی با بهترین قیمت و گارانتی معتبر">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:site_name" content="سازآرا">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://sazara.com{{ request.path }}">
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "MusicStore",
+            "name": "سازآرا",
+            "description": "فروشگاه تخصصی سازهای موسیقی در ایران",
+            "url": "https://sazara.com",
+            "telephone": "+982112345678",
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "خیابان ولیعصر، پلاک ۱۲۳",
+                "addressLocality": "تهران",
+                "addressCountry": "IR"
+            },
+            "openingHours": "Mo-Su 09:00-21:00",
+            "priceRange": "$$"
+        }
+    </script>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- فونت‌های جایگزین مطمئن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+    <!-- استایل‌های پایه -->
+    <style>
+        body {
+            font-family: 'Vazir', 'Amiri', 'Tanha', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Amiri', 'Vazir', serif;
+            font-weight: 700;
+        }
+    </style>
+
+    <!-- فضای اضافه برای استایل‌های خاص هر صفحه -->
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% if request.path == '/' %}home-page{% endif %}"
+      data-user-authenticated="{{ user.is_authenticated|yesno:'true,false' }}">
+{% csrf_token %}
+
+ 
+<header class="main-header container-fluid d-flex justify-content-between align-items-center">
+
+    <div class="header-icons order-0 order-md-4">
+        <div class="dropdown">
+            <i class="bi bi-person px-1 dropdown-toggle"
+               id="userDropdown"
+               data-bs-toggle="dropdown"
+               aria-expanded="false"
+               style="cursor: pointer;"
+               aria-label="منوی کاربر">
+            </i>
+
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                {% if user.is_authenticated %}
+                    <li><span class="dropdown-header text-warning">سلام، {{ user.username }}! 👋</span></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item" href="{% url 'dashboard' %}">
+                        <i class="bi bi-speedometer2 me-2"></i>داشبورد
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'order_history' %}">
+                        <i class="bi bi-clock-history me-2"></i>تاریخچه سفارشات
+                    </a></li>
+                    {% if user.is_superuser %}
+                        <li><a class="dropdown-item" href="{% url 'admin_orders' %}">
+                            <i class="bi bi-gear me-2"></i>مدیریت سفارشات
+                        </a></li>
+                    {% endif %}
+                    <li><a class="dropdown-item" href="{% url 'admin_reports' %}">
+                        <i class="bi bi-graph-up me-2"></i>گزارش‌ها
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'logout' %}">
+                        <i class="bi bi-box-arrow-left me-2"></i>خروج
+                    </a></li>
+                {% else %}
+                    <li><a class="dropdown-item" href="{% url 'login' %}">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>ورود
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'signup' %}">
+                        <i class="bi bi-person-plus me-2"></i>ثبت‌نام
+                    </a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- جستجو -->
+        <a href="{% url 'search' %}" class="text-white text-decoration-none" aria-label="جستجو در سایت">
+            <i class="bi bi-search px-1"></i>
+        </a>
+
+        <!-- علاقه‌مندی‌ها -->
+        <a href="{% url 'wishlist' %}" class="text-white text-decoration-none position-relative"
+           aria-label="لیست علاقه‌مندی‌ها">
+            <i class="bi bi-heart px-1"></i>
+            {% if user.is_authenticated %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger wishlist-count">
+                    {{ user.wishlist_set.count }}
+                </span>
+            {% endif %}
+        </a>
+
+        <!-- سبد خرید -->
+        <a href="{% url 'cart' %}" class="text-white text-decoration-none position-relative" aria-label="سبد خرید">
+            <i class="bi bi-cart px-1"></i>
+            {% if cart_items_count > 0 %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count-badge">
+                    {{ cart_items_count }}
+                </span>
+            {% endif %}
+        </a>
+    </div>
+
+    <!-- لوگو -->
+    <div class="logo fw-bold fs-2 text-white order-1 order-md-3 text-center">
+        <a href="{% url 'index' %}" class="text-white text-decoration-none" aria-label="SazAra - صفحه اصلی">
+            SazAra
+        </a>
+    </div>
+
+    <!-- آیکون منوی موبایل -->
+    <div class="mobile-menu-icon d-md-none order-2" id="openMenu">
+        <i class="bi bi-list fs-3 text-white" aria-label="باز کردن منو"></i>
+    </div>
+
+    <!-- آیکون همبرگر دسکتاپ -->
+    <span class="hamburger-icon d-none d-md-inline-block order-md-1 me-1">
+        <i class="bi bi-list fs-3 text-white" aria-label="منوی اصلی"></i>
+    </span>
+
+    <!-- نویگیشن اصلی دسکتاپ -->
+    <nav class="main-nav order-md-2 d-none d-md-flex" aria-label="منوی اصلی سایت">
+        <a href="{% url 'index' %}" class="mx-2">خانه</a>
+        <a href="{% url 'index' %}#products-section" class="mx-2">محصولات</a>
+        <a href="{% url 'index' %}#articles-section" class="mx-2">مقالات</a>
+        <a href="{% url 'index' %}#contact-section" class="mx-2">تماس با ما</a>
+    </nav>
+
+    <!-- overlay برای منوی موبایل -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- منوی موبایل -->
+    <div class="mobile-menu" id="mobileMenu" dir="rtl" aria-label="منوی موبایل">
+        <div class="mobile-menu-header w-100 d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+            <div class="menu-logo fw-bold fs-5 text-dark">سازآرا</div>
+            <button type="button" class="btn-close" id="closeMenu" aria-label="بستن منو">
+                <i class="bi bi-x-lg fs-5 text-dark"></i>
+            </button>
+        </div>
+
+        <!-- لینک‌های منوی موبایل -->
+        <div class="mobile-nav d-flex flex-column w-100 border-bottom pb-3 mb-3">
+            <a href="{% url 'index' %}" class="mobile-link d-flex justify-content-between align-items-center py-2">
+                <span>خانه</span>
+                <i class="bi bi-house"></i>
+            </a>
+            <a href="{% url 'index' %}#products-section"
+               class="mobile-link d-flex justify-content-between align-items-center py-2">
+                <span>محصولات</span>
+                <i class="bi bi-bag"></i>
+            </a>
+            <a href="{% url 'index' %}#articles-section"
+               class="mobile-link d-flex justify-content-between align-items-center py-2">
+                <span>مقالات</span>
+                <i class="bi bi-journal-text"></i>
+            </a>
+            <a href="{% url 'index' %}#contact-section"
+               class="mobile-link d-flex justify-content-between align-items-center py-2">
+                <span>تماس با ما</span>
+                <i class="bi bi-telephone"></i>
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- محتوای اصلی صفحات فرزند -->
+{% block content %}{% endblock %}
+
+<!-- اسکریپت‌ها -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- فضای اضافه برای اسکریپت‌های خاص هر صفحه -->
+{% block extra_js %}{% endblock %}
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تسویه حساب - سازآرا{% endblock %}
+
+{% block content %}
+    <div class="container py-5 mt-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav class="breadcrumb-nav">
+                    <a href="{% url 'index' %}" class="breadcrumb-link">
+                        <i class="bi bi-house me-1"></i>خانه
+                    </a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="{% url 'cart' %}" class="breadcrumb-link">سبد خرید</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">تسویه حساب</span>
+                </nav>
+
+                <h1 class="text-gold fw-bold mb-3">تسویه حساب</h1>
+                <p class="text-light">تکمیل اطلاعات و پرداخت نهایی</p>
+            </div>
+        </div>
+
+        <!-- نمایش پیام‌های خطا -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- فرم تسویه حساب -->
+        <form method="POST" action="{% url 'create_order' %}" id="checkoutForm">
+            {% csrf_token %}
+            <div class="row">
+                <!-- بخش فرم اطلاعات -->
+                <div class="col-lg-8 mb-4">
+                    <div class="card bg-dark border-gold mb-4">
+                        <div class="card-header bg-transparent border-gold">
+                            <h5 class="text-gold mb-0">
+                                <i class="bi bi-person me-2"></i>
+                                اطلاعات گیرنده
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="full_name" class="form-label text-light">
+                                        <i class="bi bi-person-badge me-1"></i>
+                                        نام و نام خانوادگی <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control bg-dark text-light border-secondary"
+                                           id="full_name" name="full_name" required
+                                           placeholder="مثال: علی محمدی">
+                                    <div class="invalid-feedback">لطفاً نام و نام خانوادگی خود را وارد کنید</div>
+                                </div>
+
+                                <!-- تلفن همراه -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label text-light">
+                                        <i class="bi bi-phone me-1"></i>
+                                        تلفن همراه <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="tel" class="form-control bg-dark text-light border-secondary"
+                                           id="phone" name="phone" required
+                                           placeholder="مثال: 09123456789" pattern="09[0-9]{9}">
+                                    <div class="invalid-feedback">لطفاً شماره تلفن همراه معتبر وارد کنید</div>
+                                </div>
+
+                                <!-- ایمیل -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label text-light">
+                                        <i class="bi bi-envelope me-1"></i>
+                                        آدرس ایمیل
+                                    </label>
+                                    <input type="email" class="form-control bg-dark text-light border-secondary"
+                                           id="email" name="email"
+                                           placeholder="example@gmail.com">
+                                    <div class="invalid-feedback">لطفاً ایمیل معتبر وارد کنید</div>
+                                </div>
+
+                                <!-- استان -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="province" class="form-label text-light">
+                                        <i class="bi bi-geo-alt me-1"></i>
+                                        استان <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select bg-dark text-light border-secondary"
+                                            id="province" name="province" required>
+                                        <option value="" selected disabled>انتخاب استان</option>
+                                        <option value="tehran">تهران</option>
+                                        <option value="alborz">البرز</option>
+                                        <option value="markazi">مرکزی</option>
+                                        <option value="qazvin">قزوین</option>
+                                        <option value="gilan">گیلان</option>
+                                        <option value="mazandaran">مازندران</option>
+                                        <option value="golestan">گلستان</option>
+                                        <option value="khorasan-razavi">خراسان رضوی</option>
+                                        <option value="khorasan-shomali">خراسان شمالی</option>
+                                        <option value="khorasan-jonubi">خراسان جنوبی</option>
+                                        <option value="isfahan">اصفهان</option>
+                                        <option value="fars">فارس</option>
+                                        <option value="kerman">کرمان</option>
+                                        <option value="yazd">یزد</option>
+                                        <option value="kermanshah">کرمانشاه</option>
+                                        <option value="kordestan">کردستان</option>
+                                        <option value="hamadan">همدان</option>
+                                        <option value="lorestan">لرستان</option>
+                                        <option value="ilam">ایلام</option>
+                                        <option value="chaharmahal">چهارمحال و بختیاری</option>
+                                        <option value="kohgiluyeh">کهگیلویه و بویراحمد</option>
+                                        <option value="bushehr">بوشهر</option>
+                                        <option value="hormozgan">هرمزگان</option>
+                                        <option value="sistan">سیستان و بلوچستان</option>
+                                        <option value="ardabil">اردبیل</option>
+                                        <option value="zanjan">زنجان</option>
+                                        <option value="qom">قم</option>
+                                        <option value="semnan">سمنان</option>
+                                    </select>
+                                    <div class="invalid-feedback">لطفاً استان خود را انتخاب کنید</div>
+                                </div>
+
+                                <!-- شهر -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label text-light">
+                                        <i class="bi bi-geo me-1"></i>
+                                        شهر <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select bg-dark text-light border-secondary"
+                                            id="city" name="city" required disabled>
+                                        <option value="" selected disabled>ابتدا استان را انتخاب کنید</option>
+                                    </select>
+                                    <div class="invalid-feedback">لطفاً شهر خود را انتخاب کنید</div>
+                                </div>
+
+                                <!-- کد پستی -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="postal_code" class="form-label text-light">
+                                        <i class="bi bi-postcard me-1"></i>
+                                        کد پستی
+                                    </label>
+                                    <input type="text" class="form-control bg-dark text-light border-secondary"
+                                           id="postal_code" name="postal_code"
+                                           placeholder="۱۰ رقمی" pattern="[0-9]{10}">
+                                    <div class="invalid-feedback">کد پستی باید ۱۰ رقم باشد</div>
+                                </div>
+
+                                <!-- آدرس کامل -->
+                                <div class="col-12 mb-3">
+                                    <label for="address" class="form-label text-light">
+                                        <i class="bi bi-geo-fill me-1"></i>
+                                        آدرس کامل <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control bg-dark text-light border-secondary"
+                                              id="address" name="address" rows="3" required
+                                              placeholder="آدرس کامل شامل خیابان، کوچه، پلاک، واحد و ..."></textarea>
+                                    <div class="invalid-feedback">لطفاً آدرس کامل خود را وارد کنید</div>
+                                </div>
+
+                                <!-- یادداشت سفارش -->
+                                <div class="col-12 mb-3">
+                                    <label for="order_notes" class="form-label text-light">
+                                        <i class="bi bi-chat-text me-1"></i>
+                                        یادداشت سفارش (اختیاری)
+                                    </label>
+                                    <textarea class="form-control bg-dark text-light border-secondary"
+                                              id="order_notes" name="order_notes" rows="2"
+                                              placeholder="یادداشت‌های مربوط به سفارش و ارسال"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بخش روش پرداخت -->
+                    <div class="card bg-dark border-gold">
+                        <div class="card-header bg-transparent border-gold">
+                            <h5 class="text-gold mb-0">
+                                <i class="bi bi-credit-card me-2"></i>
+                                روش پرداخت
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="payment-methods">
+                                <!-- فقط پرداخت آنلاین -->
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="payment_method"
+                                           id="payment_online" value="online" checked required>
+                                    <label class="form-check-label text-light" for="payment_online">
+                                        <i class="bi bi-wallet2 me-2 text-success"></i>
+                                        <strong>پرداخت آنلاین</strong>
+                                        <small class="d-block text-muted mt-1">
+                                            پرداخت امن از طریق درگاه زرین پال
+                                        </small>
+                                    </label>
+                                </div>
+
+                                <!-- اطلاعات پرداخت آنلاین -->
+                                <div class="alert alert-info bg-dark border-info mt-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-shield-check text-info fs-5 me-2"></i>
+                                        <div>
+                                            <h6 class="text-info mb-1">پرداخت امن</h6>
+                                            <p class="mb-0 small text-light">
+                                                پس از تأیید سفارش، به درگاه امن زرین پال هدایت خواهید شد.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- خلاصه سفارش -->
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-gold sticky-top checkout-summary-card">
+                        <div class="card-header bg-transparent border-gold">
+                            <h5 class="text-gold mb-0">
+                                <i class="bi bi-receipt me-2"></i>
+                                خلاصه سفارش
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- لیست محصولات -->
+                            <div class="cart-items mb-3">
+                                <h6 class="text-light mb-3">محصولات انتخابی</h6>
+                                {% for item in cart_items %}
+                                    <div class="checkout-product-item d-flex align-items-center mb-2 pb-2 border-bottom border-secondary">
+                                        <img src="{{ item.product.image.url }}"
+                                             alt="{{ item.product.name }}"
+                                             class="rounded me-2 checkout-product-image">
+                                        <div class="flex-grow-1">
+                                            <div class="text-light small checkout-product-name">{{ item.product.name|truncatechars:20 }}</div>
+                                            <div class="text-muted checkout-product-details">
+                                                {{ item.quantity }} عدد ×
+                                                <span dir="ltr">{{ item.unit_price|floatformat:0 }}</span> تومان
+                                            </div>
+                                        </div>
+                                        <div class="text-gold small fw-bold checkout-product-total" dir="ltr">
+                                            {{ item.total_price|floatformat:0 }}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- خلاصه قیمت‌ها -->
+                            <div class="order-summary">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-light">جمع کل:</span>
+                                    <span class="text-light" dir="ltr">{{ cart.subtotal|floatformat:0 }} تومان</span>
+                                </div>
+
+                                {% if cart.total_discount > 0 %}
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-success">تخفیف:</span>
+                                        <span class="text-success" dir="ltr">-{{ cart.total_discount|floatformat:0 }} تومان</span>
+                                    </div>
+                                {% endif %}
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-light">هزینه ارسال:</span>
+                                    <span class="text-light">رایگان</span>
+                                </div>
+
+                                <hr class="border-secondary my-3">
+
+                                <div class="d-flex justify-content-between mb-4">
+                                    <strong class="text-gold">مبلغ قابل پرداخت:</strong>
+                                    <strong class="text-gold checkout-final-total"
+                                            dir="ltr">{{ cart.final_total|floatformat:0 }} تومان</strong>
+                                </div>
+
+                                <!-- دکمه پرداخت -->
+                                <button type="submit" class="btn btn-gold btn-lg w-100 checkout-submit-btn"
+                                        id="submitOrderBtn">
+                                    <i class="bi bi-credit-card me-2"></i>
+                                    پرداخت و ثبت سفارش
+                                </button>
+
+                                <!-- بازگشت به سبد خرید -->
+                                <a href="{% url 'cart' %}" class="btn btn-outline-gold btn-sm w-100 mt-2">
+                                    <i class="bi bi-arrow-right me-2"></i>
+                                    بازگشت به سبد خرید
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // تابع جدید برای ثبت فرم
+        function submitCheckoutForm() {
+            console.log('🎯 ثبت فرم تسویه حساب...');
+
+            const form = document.getElementById('checkoutForm');
+            const submitBtn = document.getElementById('submitOrderBtn');
+
+
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                در حال ثبت سفارش...
+            `;
+            submitBtn.disabled = true;
+            form.submit();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('✅ سیستم تسویه حساب فعال شد');
+        });
+    </script>
+{% endblock %}

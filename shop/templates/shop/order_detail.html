@@ -1,0 +1,213 @@
+<!-- shop/templates/shop/order_detail.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}جزئیات سفارش #{{ order.order_number }} - سازآرا{% endblock %}
+
+{% block content %}
+    <div class="container py-5 mt-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb"
+                        style="padding: 0.75rem 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'index' %}" class="text-gold text-decoration-none">
+                                <i class="bi bi-house me-1"></i> خانه
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'order_history' %}" class="text-gold text-decoration-none">
+                                <i class="bi bi-clock-history me-1"></i> تاریخچه سفارش‌ها
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active text-light">
+                            <i class="bi bi-receipt me-1"></i> سفارش #{{ order.order_number }}
+                        </li>
+                    </ol>
+                </nav>
+                <h1 class="text-gold fw-bold mb-3">سفارش #{{ order.order_number }}</h1>
+                <p class="text-light">جزئیات کامل سفارش شما</p>
+            </div>
+        </div>
+
+        <!-- نمایش پیام‌ها -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row">
+            <!-- اطلاعات سفارش -->
+            <div class="col-lg-8 mb-4">
+                <div class="card bg-dark border-gold mb-4">
+                    <div class="card-header bg-transparent border-gold">
+                        <h5 class="text-gold mb-0">
+                            <i class="bi bi-list-check me-2"></i>
+                            محصولات سفارش
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% for item in order.items.all %}
+                            <div class="order-item border-bottom border-secondary p-3">
+                                <div class="row align-items-center">
+                                    <!-- تصویر محصول -->
+                                    <div class="col-3 col-md-2">
+                                        <img src="{{ item.product.image.url }}"
+                                             alt="{{ item.product.name }}"
+                                             class="img-fluid rounded"
+                                             style="max-height: 80px; object-fit: cover;">
+                                    </div>
+
+                                    <!-- اطلاعات محصول -->
+                                    <div class="col-5 col-md-6">
+                                        <h6 class="text-light mb-1">{{ item.product.name }}</h6>
+                                        <p class="text-muted small mb-1">{{ item.product.category }}</p>
+                                        <div class="text-light small">
+                                            تعداد: {{ item.quantity }} عدد
+                                        </div>
+                                    </div>
+
+                                    <!-- قیمت -->
+                                    <div class="col-4 col-md-3 text-end">
+                                        <div class="text-gold fw-bold" dir="ltr">
+                                            {{ item.total_price|floatformat:0 }} تومان
+                                        </div>
+                                        <div class="text-muted small" dir="ltr">
+                                            هر عدد: {{ item.unit_price|floatformat:0 }} تومان
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- اطلاعات ارسال -->
+                <div class="card bg-dark border-gold">
+                    <div class="card-header bg-transparent border-gold">
+                        <h5 class="text-gold mb-0">
+                            <i class="bi bi-truck me-2"></i>
+                            اطلاعات ارسال
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <strong class="text-light">تحویل گیرنده:</strong>
+                                <p class="text-light mb-0">{{ order.full_name }}</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong class="text-light">تلفن:</strong>
+                                <p class="text-light mb-0">{{ order.phone }}</p>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <strong class="text-light">آدرس:</strong>
+                                <p class="text-light mb-0">{{ order.address }}</p>
+                                {% if order.province %}
+                                    <p class="text-muted small mb-0">
+                                        {{ order.city }} - {{ order.province }}
+                                        {% if order.postal_code %}({{ order.postal_code }}){% endif %}
+                                    </p>
+                                {% endif %}
+                            </div>
+                            {% if order.order_notes %}
+                                <div class="col-12">
+                                    <strong class="text-light">یادداشت سفارش:</strong>
+                                    <p class="text-light mb-0">{{ order.order_notes }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- خلاصه سفارش -->
+            <div class="col-lg-4">
+                <div class="card bg-dark border-gold sticky-top" style="top: 100px;">
+                    <div class="card-header bg-transparent border-gold">
+                        <h5 class="text-gold mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            خلاصه سفارش
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- وضعیت سفارش -->
+                        <div class="order-status mb-4">
+                            <h6 class="text-light mb-2">وضعیت سفارش:</h6>
+                            <span class="badge {% if order.status == 'paid' %}bg-success{% elif order.status == 'pending' %}bg-warning{% else %}bg-secondary{% endif %} fs-6">
+                            {{ order.get_status_display }}
+                        </span>
+                            {% if order.paid_at %}
+                                <p class="text-muted small mt-1 mb-0">
+                                    پرداخت شده در: {{ order.paid_at|date:"Y/m/d - H:i" }}
+                                </p>
+                            {% endif %}
+                        </div>
+
+                        <!-- اطلاعات پرداخت -->
+                        <div class="payment-info mb-4">
+                            <h6 class="text-light mb-2">اطلاعات پرداخت:</h6>
+                            <p class="text-light mb-1">
+                                روش: {{ order.get_payment_method_display }}
+                            </p>
+                            <p class="text-light mb-0">
+                                شماره سفارش: <strong>{{ order.order_number }}</strong>
+                            </p>
+                        </div>
+
+                        <!-- خلاصه مالی -->
+                        <div class="financial-summary">
+                            <h6 class="text-light mb-3">خلاصه مالی:</h6>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-light">جمع کل:</span>
+                                <span class="text-light" dir="ltr">{{ order.subtotal|floatformat:0 }} تومان</span>
+                            </div>
+
+                            {% if order.discount_total > 0 %}
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-success">تخفیف:</span>
+                                    <span class="text-success"
+                                          dir="ltr">-{{ order.discount_total|floatformat:0 }} تومان</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-light">هزینه ارسال:</span>
+                                <span class="text-light">رایگان</span>
+                            </div>
+
+                            <hr class="border-secondary my-3">
+
+                            <div class="d-flex justify-content-between mb-4">
+                                <strong class="text-gold">مبلغ پرداختی:</strong>
+                                <strong class="text-gold" dir="ltr">{{ order.final_total|floatformat:0 }} تومان</strong>
+                            </div>
+                        </div>
+
+                        <!-- دکمه‌های اقدام -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <a href="{% url 'checkout' %}" class="btn btn-gold btn-lg w-100">
+                                    <i class="bi bi-cart-check me-2"></i>
+                                     سبد خرید
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'order_history' %}"
+                                   class="btn btn-outline-gold btn-lg w-100 mt-2 mt-md-0">
+                                    <i class="bi bi-clock-history me-2"></i>
+                                    تاریخچه سفارشات
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

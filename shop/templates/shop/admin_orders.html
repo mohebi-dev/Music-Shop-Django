@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مدیریت سفارشات - سازآرا{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-gold fw-bold">مدیریت سفارشات</h1>
+            <p class="text-light">مدیریت و پیگیری تمام سفارشات سایت</p>
+        </div>
+    </div>
+
+    <!-- آمار کلی -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-dark border-info">
+                <div class="card-body text-center">
+                    <h3 class="text-info">{{ total_orders }}</h3>
+                    <p class="text-light mb-0">کل سفارشات</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark border-warning">
+                <div class="card-body text-center">
+                    <h3 class="text-warning">{{ pending_orders }}</h3>
+                    <p class="text-light mb-0">در انتظار پرداخت</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark border-success">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ paid_orders }}</h3>
+                    <p class="text-light mb-0">پرداخت شده</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فیلتر وضعیت -->
+    <div class="card bg-dark border-gold mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <select name="status" class="form-select bg-dark text-light border-secondary">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>در انتظار پرداخت</option>
+                        <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>پرداخت شده</option>
+                        <option value="processing" {% if status_filter == 'processing' %}selected{% endif %}>در حال پردازش</option>
+                        <option value="shipped" {% if status_filter == 'shipped' %}selected{% endif %}>ارسال شده</option>
+                        <option value="delivered" {% if status_filter == 'delivered' %}selected{% endif %}>تحویل داده شده</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-gold">فیلتر کردن</button>
+                    <a href="{% url 'admin_orders' %}" class="btn btn-outline-gold">حذف فیلتر</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- لیست سفارشات -->
+    <div class="card bg-dark border-gold">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>شماره سفارش</th>
+                            <th>کاربر</th>
+                            <th>تاریخ</th>
+                            <th>مبلغ</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><strong>#{{ order.order_number }}</strong></td>
+                            <td>{{ order.user.username }}</td>
+                            <td>{{ order.created_at|date:"Y/m/d - H:i" }}</td>
+                            <td dir="ltr">{{ order.final_total|floatformat:0 }} تومان</td>
+                            <td>
+                                <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'paid' %}success{% elif order.status == 'processing' %}info{% elif order.status == 'shipped' %}primary{% else %}secondary{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_order_detail' order.id %}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> مشاهده
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-light">هیچ سفارشی یافت نشد</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

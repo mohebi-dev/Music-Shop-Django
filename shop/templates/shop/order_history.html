@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تاریخچه سفارشات - سازآرا{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb" style="padding: 0.75rem 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'index' %}" class="text-gold text-decoration-none">
+                            <i class="bi bi-house me-1"></i> خانه
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'dashboard' %}" class="text-gold text-decoration-none">
+                            <i class="bi bi-speedometer2 me-1"></i> داشبورد
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-light">
+                        <i class="bi bi-clock-history me-1"></i> تاریخچه سفارشات
+                    </li>
+                </ol>
+            </nav>
+            <h1 class="text-gold fw-bold mb-3">تاریخچه سفارشات</h1>
+            <p class="text-light">مدیریت و پیگیری سفارش‌های شما</p>
+        </div>
+    </div>
+
+    <!-- نمایش پیام‌ها -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <div class="col-12">
+            {% if orders %}
+                <div class="card bg-dark border-gold">
+                    <div class="card-header bg-transparent border-gold">
+                        <h5 class="text-gold mb-0">
+                            <i class="bi bi-receipt me-2"></i>
+                            سفارش‌های شما
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>شماره سفارش</th>
+                                        <th>تاریخ</th>
+                                        <th>مبلغ</th>
+                                        <th>وضعیت</th>
+                                        <th>عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                        <tr>
+                                            <td>
+                                                <strong class="text-gold">#{{ order.order_number }}</strong>
+                                            </td>
+                                            <td>
+                                                <span class="text-light">{{ order.created_at|date:"Y/m/d - H:i" }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="text-light" dir="ltr">{{ order.final_total|floatformat:0 }} تومان</span>
+                                            </td>
+                                            <td>
+                                                {% if order.status == 'pending' %}
+                                                    <span class="badge bg-warning text-dark">📝 در انتظار پرداخت</span>
+                                                {% elif order.status == 'paid' %}
+                                                    <span class="badge bg-success">✅ پرداخت شده</span>
+                                                {% elif order.status == 'processing' %}
+                                                    <span class="badge bg-info">🔄 در حال پردازش</span>
+                                                {% elif order.status == 'shipped' %}
+                                                    <span class="badge bg-primary">🚚 ارسال شده</span>
+                                                {% elif order.status == 'delivered' %}
+                                                    <span class="badge bg-success">📦 تحویل داده شده</span>
+                                                {% elif order.status == 'cancelled' %}
+                                                    <span class="badge bg-danger">❌ لغو شده</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <!-- دکمه مشاهده جزئیات -->
+                                                    <a href="{% url 'order_detail' order.id %}"
+                                                       class="btn btn-outline-info"
+                                                       title="مشاهده جزئیات">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+
+                                                    <!-- دکمه حذف (فقط برای سفارش‌های در انتظار پرداخت) -->
+                                                    {% if order.status == 'pending' %}
+                                                        <button type="button"
+                                                                class="btn btn-outline-danger delete-order-btn"
+                                                                data-order-id="{{ order.id }}"
+                                                                data-order-number="{{ order.order_number }}"
+                                                                title="حذف سفارش">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    {% else %}
+                                                        <button type="button"
+                                                                class="btn btn-outline-secondary"
+                                                                disabled
+                                                                title="فقط سفارش‌های در انتظار پرداخت قابل حذف هستند">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- حالت خالی -->
+                <div class="card bg-dark border-gold text-center py-5">
+                    <div class="card-body">
+                        <i class="bi bi-cart-x text-gold" style="font-size: 4rem;"></i>
+                        <h4 class="text-gold mt-3">هنوز سفارشی ثبت نکرده‌اید</h4>
+                        <p class="text-light mb-4">پس از ثبت اولین سفارش، تاریخچه آن در اینجا نمایش داده می‌شود</p>
+                        <a href="{% url 'index' %}" class="btn btn-gold">
+                            <i class="bi bi-bag me-2"></i>
+                            مشاهده محصولات
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.delete-order-btn');
+
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.getAttribute('data-order-id');
+            const orderNumber = this.getAttribute('data-order-number');
+
+            if (confirm(`آیا از حذف سفارش #${orderNumber} مطمئن هستید؟`)) {
+                deleteOrder(orderId, this);
+            }
+        });
+    });
+
+    function deleteOrder(orderId, buttonElement) {
+        const originalHTML = buttonElement.innerHTML;
+
+        // نمایش اسپینر
+        buttonElement.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        buttonElement.disabled = true;
+
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch(`/order/delete/${orderId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showAlert(data.message, 'success');
+
+                const row = buttonElement.closest('tr');
+                row.style.opacity = '0';
+                setTimeout(() => {
+                    row.remove();
+
+                    if (document.querySelectorAll('tbody tr').length === 0) {
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    }
+                }, 500);
+            } else {
+                showAlert(data.message, 'danger');
+                buttonElement.innerHTML = originalHTML;
+                buttonElement.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('خطا در ارتباط با سرور', 'danger');
+            buttonElement.innerHTML = originalHTML;
+            buttonElement.disabled = false;
+        });
+    }
+
+    function showAlert(message, type) {
+        const existingAlerts = document.querySelectorAll('.custom-alert');
+        existingAlerts.forEach(alert => alert.remove());
+
+        const alertHTML = `
+            <div class="alert alert-${type} alert-dismissible fade show custom-alert" role="alert"
+                 style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; min-width: 300px;">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('afterbegin', alertHTML);
+
+        setTimeout(() => {
+            const alert = document.querySelector('.custom-alert');
+            if (alert) {
+                try {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                } catch (e) {
+                    alert.remove();
+                }
+            }
+        }, 5000);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}پرداخت - سازآرا{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb" style="padding: 0.75rem 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'index' %}" class="text-gold text-decoration-none">
+                            <i class="bi bi-house me-1"></i> خانه
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'cart' %}" class="text-gold text-decoration-none">
+                            <i class="bi bi-cart3 me-1"></i> سبد خرید
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'checkout' %}" class="text-gold text-decoration-none">
+                            <i class="bi bi-credit-card me-1"></i> تسویه حساب
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-light">
+                        <i class="bi bi-wallet2 me-1"></i> پرداخت
+                    </li>
+                </ol>
+            </nav>
+            <h1 class="text-gold fw-bold mb-3">پرداخت سفارش</h1>
+            <p class="text-light">پرداخت امن از طریق درگاه بانکی</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card bg-dark border-gold">
+                <div class="card-header bg-transparent border-gold">
+                    <h5 class="text-gold mb-0">
+                        <i class="bi bi-wallet2 me-2"></i>
+                        پرداخت سفارش #{{ order.order_number }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- خلاصه سفارش -->
+                    <div class="alert alert-info bg-dark border-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle text-info fs-4 me-3"></i>
+                            <div>
+                                <h6 class="text-info mb-1">سفارش شما ثبت شد</h6>
+                                <p class="mb-0 text-light">
+                                    شماره پیگیری: <strong>{{ order.order_number }}</strong><br>
+                                    مبلغ قابل پرداخت: <strong>{{ order.final_total|floatformat:0 }} تومان</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- شبیه‌ساز درگاه پرداخت -->
+                    <div class="payment-gateway-simulator">
+                        <div class="card bg-dark border-warning">
+                            <div class="card-header bg-transparent border-warning">
+                                <h6 class="text-warning mb-0">
+                                    <i class="bi bi-shield-check me-2"></i>
+                                    درگاه پرداخت امن زرین پال
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <!-- لوگو درگاه -->
+                                <div class="text-center mb-4">
+                                    <div class="gateway-logo mb-3">
+                                        <i class="bi bi-bank text-warning" style="font-size: 3rem;"></i>
+                                    </div>
+                                    <h5 class="text-light">درگاه پرداخت زرین پال</h5>
+                                    <p class="text-muted">پرداخت امن با کلیه کارت‌های عضو شتاب</p>
+                                </div>
+
+                                <!-- فرم کارت بانکی -->
+                                <form id="paymentForm" method="POST" action="{% url 'process_payment' order.id %}">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label for="card_number" class="form-label text-light">
+                                            <i class="bi bi-credit-card me-1"></i>
+                                            شماره کارت
+                                        </label>
+                                        <input type="text" class="form-control bg-dark text-light border-secondary text-center"
+                                               id="card_number" name="card_number" 
+                                               placeholder="6037 - XXXX - XXXX - XXXX" maxlength="19"
+                                               pattern="[0-9\s\-]{16,19}" required>
+                                        <div class="invalid-feedback">شماره کارت باید ۱۶ رقم باشد</div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="expire_date" class="form-label text-light">تاریخ انقضا</label>
+                                            <input type="text" class="form-control bg-dark text-light border-secondary text-center"
+                                                   id="expire_date" name="expire_date" 
+                                                   placeholder="ماه/سال" pattern="[0-9]{2}/[0-9]{2}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="cvv2" class="form-label text-light">CVV2</label>
+                                            <input type="text" class="form-control bg-dark text-light border-secondary text-center"
+                                                   id="cvv2" name="cvv2" 
+                                                   placeholder="XXX" maxlength="4" pattern="[0-9]{3,4}" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- دکمه‌های پرداخت -->
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-warning btn-lg" id="payButton">
+                                            <i class="bi bi-lock-fill me-2"></i>
+                                            پرداخت {{ order.final_total|floatformat:0 }} تومان
+                                        </button>
+                                        
+                                        <button type="button" class="btn btn-outline-warning btn-sm" id="testPaymentBtn">
+                                            <i class="bi bi-lightning me-2"></i>
+                                            پرداخت آزمایشی (موفق)
+                                        </button>
+                                        
+                                        <button type="button" class="btn btn-outline-danger btn-sm" id="testFailBtn">
+                                            <i class="bi bi-x-circle me-2"></i>
+                                            پرداخت آزمایشی (ناموفق)
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <!-- اعلان امنیت -->
+                                <div class="alert alert-success bg-dark border-success mt-4">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-shield-check text-success me-2"></i>
+                                        <small class="text-light">
+                                            این درگاه برای تست طراحی شده و هیچ اطلاعاتی ذخیره نمی‌شود.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- اطلاعات سفارش -->
+                    <div class="order-info mt-4">
+                        <h6 class="text-light mb-3">جزئیات سفارش</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-item mb-2">
+                                    <span class="text-muted">شماره سفارش:</span>
+                                    <strong class="text-light ms-2">{{ order.order_number }}</strong>
+                                </div>
+                                <div class="info-item mb-2">
+                                    <span class="text-muted">تاریخ:</span>
+                                    <span class="text-light ms-2">{{ order.created_at|date:"Y/m/d - H:i" }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item mb-2">
+                                    <span class="text-muted">وضعیت:</span>
+                                    <span class="badge bg-warning text-dark">{{ order.get_status_display }}</span>
+                                </div>
+                                <div class="info-item mb-2">
+                                    <span class="text-muted">روش پرداخت:</span>
+                                    <span class="text-light ms-2">{{ order.get_payment_method_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/main.js' %}"></script>
+{% endblock %}

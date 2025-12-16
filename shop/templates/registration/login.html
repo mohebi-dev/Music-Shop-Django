@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ورود به حساب کاربری - SazAra{% endblock %}
+
+{% block content %}
+    <header class="main-header">
+
+    </header>
+
+    <section class="login-page py-5">
+        <div class="container">
+            <div class="card bg-dark border-moka mx-auto shadow-lg" style="max-width: 500px; border-radius: 12px;">
+                <div class="card-body">
+                    <h3 class="text-white mb-4 text-center">ورود به حساب کاربری</h3>
+
+                    {% if form.errors %}
+                        <div class="alert alert-danger text-center">
+                            نام کاربری یا رمز عبور اشتباه است.
+                        </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label text-white">نام کاربری</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-moka text-white"><i class="bi bi-person"></i></span>
+                                {{ form.username }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_password" class="form-label text-white">رمز عبور</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-moka text-white"><i class="bi bi-lock"></i></span>
+                                {{ form.password }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-moka w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> ورود
+                        </button>
+
+                        <div class="mt-3 text-center">
+                            <a href="{% url 'signup' %}" class="text-moka text-decoration-none">
+                                <i class="bi bi-person-plus me-1"></i> ثبت‌نام کاربر جدید
+                            </a>
+                        </div>
+
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'password_reset' %}" class="text-moka text-decoration-none">
+                            <i class="bi bi-key me-1"></i> فراموشی رمز عبور؟
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/main.js' %}"></script>
+{% endblock %}

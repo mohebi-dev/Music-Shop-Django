@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}علاقه‌مندی‌های من - SazAra{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-4">
+    <div class="row">
+        <div class="col-12">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="text-warning">❤️ علاقه‌مندی‌های من</h1>
+                <span class="badge bg-warning text-dark fs-6 wishlist-count-badge">{{ wishlist_items.count }} محصول</span>
+            </div>
+
+            {% if wishlist_items %}
+                <!-- محصولات علاقه‌مندی -->
+                <div class="row g-3">
+                    {% for item in wishlist_items %}
+                        <div class="col-6 col-sm-4 col-md-4 col-lg-3 col-xl-2 mb-4">
+                            <div class="product-card h-100">
+                                <div class="product-image position-relative">
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                                         class="img-fluid w-100 wishlist-product-image">
+                                    <a href="{% url 'simple_wishlist' item.product.id %}"
+                                       class="wishlist-icon position-absolute top-0 start-0 m-2 text-decoration-none">
+                                        <i class="bi bi-heart-fill text-danger wishlist-heart-icon"></i>
+                                    </a>
+                                    {% if item.product.is_new %}
+                                        <span class="product-badge new position-absolute top-0 end-0 m-2 wishlist-product-badge">جدید</span>
+                                    {% elif item.product.discount_percent %}
+                                        <span class="product-badge discount position-absolute top-0 end-0 m-2 wishlist-product-badge">{{ item.product.discount_percent }}٪</span>
+                                    {% endif %}
+                                </div>
+                                <div class="product-info p-2 d-flex flex-column">
+                                    <h3 class="product-title text-white mb-1 wishlist-product-title">
+                                        {{ item.product.name }}
+                                    </h3>
+                                    <p class="product-category text-muted small mb-2 wishlist-product-category">
+                                        {{ item.product.category }}
+                                    </p>
+                                    <div class="product-price mb-2">
+                                        {% if item.product.discount_percent %}
+                                            <span class="old-price text-muted small text-decoration-line-through wishlist-old-price">
+                                                {{ item.product.price }} تومان
+                                            </span>
+                                            <span class="current-price text-warning fw-bold d-block wishlist-current-price">
+                                                {{ item.product.discounted_price }} تومان
+                                            </span>
+                                        {% else %}
+                                            <span class="current-price text-warning fw-bold wishlist-current-price">
+                                                {{ item.product.price }} تومان
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <a href="{% url 'product_detail' item.product.slug %}"
+                                       class="btn-add-to-cart btn btn-warning btn-sm mt-auto wishlist-view-btn">
+                                        مشاهده محصول
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-heart display-1 text-muted"></i>
+                    <h3 class="text-muted mt-3">لیست علاقه‌مندی‌های شما خالی است</h3>
+                    <p class="text-light">محصولاتی که دوست دارید رو با کلیک روی آیکون قلب ذخیره کنید</p>
+                    <a href="{% url 'index' %}" class="btn btn-warning">برگشت به فروشگاه</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

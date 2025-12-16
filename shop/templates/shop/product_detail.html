@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - خرید آنلاین | قیمت و مشخصات | SazAra{% endblock %}
+
+{% block meta_description %}خرید آنلاین {{ product.name }} با بهترین قیمت ✓ مشخصات کامل ✓ گارانتی ۲۴ ماهه ✓ ارسال رایگان
+    ✓ بررسی تخصصی ✓ خرید از فروشگاه سازآرا{% endblock %}
+
+{% block content %}
+    <header class="main-header">
+
+    </header>
+
+    <!-- صفحه محصول -->
+    <section class="product-page">
+        <div class="container">
+            <nav class="breadcrumb-nav" aria-label="breadcrumb">
+                <a href="{% url 'index' %}" class="breadcrumb-link">
+                    <i class="bi bi-house me-1"></i>خانه
+                </a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="{% url 'all_products' %}" class="breadcrumb-link">همه محصولات</a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="{% url 'category_products' product.category %}"
+                   class="breadcrumb-link">{{ product.category }}</a>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-current">{{ product.name }}</span>
+            </nav>
+
+            <div class="product-layout">
+                <!-- گالری محصول -->
+                <div class="product-gallery-section">
+                    <div class="main-image">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}"
+                                 alt="{{ product.name }} - {{ product.category }} در فروشگاه سازآرا"
+                                 class="gallery-main-img">
+                            <!-- آیکون علاقه‌مندی -->
+                            <a href="{% url 'simple_wishlist' product.id %}" class="wishlist-icon text-decoration-none"
+                               aria-label="افزودن {{ product.name }} به علاقه‌مندی‌ها">
+                                {% if is_in_wishlist %}
+                                    <i class="bi bi-heart-fill text-danger"></i>
+                                {% else %}
+                                    <i class="bi bi-heart"></i>
+                                {% endif %}
+                            </a>
+                        {% else %}
+                            <img src="{% static 'images/placeholder.jpg' %}"
+                                 alt="{{ product.name }} - {{ product.category }}"
+                                 class="gallery-main-img">
+                            <!-- آیکون علاقه‌مندی -->
+                            <a href="{% url 'simple_wishlist' product.id %}" class="wishlist-icon text-decoration-none"
+                               aria-label="افزودن {{ product.name }} به علاقه‌مندی‌ها">
+                                {% if is_in_wishlist %}
+                                    <i class="bi bi-heart-fill text-danger"></i>
+                                {% else %}
+                                    <i class="bi bi-heart"></i>
+                                {% endif %}
+                            </a>
+                        {% endif %}
+                        {% if product.discount_percent %}
+                            <div class="discount-badge">{{ product.discount_percent }}%</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="thumbnail-strip">
+                        {% for image in product.images.all %}
+                            <div class="thumbnail-item" onclick="changeMainImage('{{ image.image.url }}')">
+                                <img src="{{ image.image.url }}" alt="{{ product.name }} - تصویر {{ forloop.counter }}">
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- اطلاعات محصول -->
+                <div class="product-info-section">
+                    <div class="product-header">
+                        <h1 class="product-name">{{ product.name }}</h1>
+                        <div class="product-meta">
+                            <span class="category">{{ product.category }}</span>
+                            <div class="rating">
+                                ⭐⭐⭐⭐⭐ <span class="rating-text">(۴.۲)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="price-section">
+                        {% if product.discount_percent %}
+                            <div class="price-discount">
+                                <span class="original-price">{{ product.price }} تومان</span>
+                                <span class="discount-tag">{{ product.discount_percent }}% تخفیف</span>
+                            </div>
+                            <div class="current-price">{{ product.discounted_price }} تومان</div>
+                        {% else %}
+                            <div class="current-price">{{ product.price }} تومان</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <i class="bi bi-truck" aria-hidden="true"></i>
+                            <span>ارسال رایگان</span>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                            <span>گارانتی ۲۴ ماهه</span>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                            <span>بازگشت ۷ روزه</span>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-headset" aria-hidden="true"></i>
+                            <span>پشتیبانی ۲۴/۷</span>
+                        </div>
+                    </div>
+
+                    <div class="purchase-section">
+                        <div class="quantity-selector">
+                            <label for="quantity">تعداد:</label>
+                            <div class="qty-controls">
+                                <button type="button" class="qty-btn" aria-label="کاهش تعداد">−</button>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" max="99">
+                                <button type="button" class="qty-btn" aria-label="افزایش تعداد">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-add-to-cart" data-product-id="{{ product.id }}"
+                            aria-label="افزودن {{ product.name }} به سبد خرید">
+                        افزودن به سبد خرید
+                    </button>
+                </div>
+
+                <div class="product-highlights">
+                    <h2>ویژگی‌های برتر</h2>
+                    <ul>
+                        <li>✅ کیفیت ساخت درجه یک</li>
+                        <li>✅ مواد اولیه مرغوب</li>
+                        <li>✅ طراحی ارگونومیک</li>
+                        <li>✅ مناسب برای حرفه‌ای‌ها</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- تب‌های اطلاعات محصول -->
+        <div class="description-section">
+            <div class="container">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="description-tabs" role="tablist" aria-label="تب‌های اطلاعات محصول">
+                    <button class="tab-btn {% if active_tab != 'reviews' and active_tab != 'specs' %}active{% endif %}"
+                            data-tab="description"
+                            onclick="switchTab('description')"
+                            role="tab"
+                            aria-selected="{% if active_tab != 'reviews' and active_tab != 'specs' %}true{% else %}false{% endif %}"
+                            aria-controls="description">
+                        توضیحات محصول
+                    </button>
+                    <button class="tab-btn {% if active_tab == 'specs' %}active{% endif %}" data-tab="specs"
+                            onclick="switchTab('specs')"
+                            role="tab"
+                            aria-selected="{% if active_tab == 'specs' %}true{% else %}false{% endif %}"
+                            aria-controls="specs">
+                        مشخصات فنی
+                    </button>
+                    <button class="tab-btn {% if active_tab == 'reviews' %}active{% endif %}" data-tab="reviews"
+                            onclick="switchTab('reviews')"
+                            role="tab"
+                            aria-selected="{% if active_tab == 'reviews' %}true{% else %}false{% endif %}"
+                            aria-controls="reviews">
+                        نظرات ({{ reviews_count }})
+                    </button>
+                </div>
+
+                <!-- تب توضیحات -->
+                <div id="description" class="tab-content"
+                     style="display: {% if active_tab != 'reviews' and active_tab != 'specs' %}block{% else %}none{% endif %};"
+                     role="tabpanel"
+                     aria-labelledby="description-tab">
+                    <div class="description-content">
+                        <p class="description-text">{{ product.description }}</p>
+                    </div>
+                </div>
+
+                <!-- تب مشخصات فنی -->
+                <div id="specs" class="tab-content"
+                     style="display: {% if active_tab == 'specs' %}block{% else %}none{% endif %};"
+                     role="tabpanel"
+                     aria-labelledby="specs-tab">
+                    <div class="specs-content">
+                        <div class="specs-table">
+                            <div class="spec-row">
+                                <span class="spec-label">برند</span>
+                                <span class="spec-value">{{ product.category }}</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">مدل</span>
+                                <span class="spec-value">{{ product.name }}</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">کشور سازنده</span>
+                                <span class="spec-value">ایران</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">گارانتی</span>
+                                <span class="spec-value">۲۴ ماه گارانتی طلایی سازآرا</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">جنس بدنه</span>
+                                <span class="spec-value">چوب مرغوب ماهون</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">وزن</span>
+                                <span class="spec-value">۳.۲ کیلوگرم</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">ابعاد</span>
+                                <span class="spec-value">۱۰۰ × ۴۰ × ۱۵ سانتی‌متر</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">رنگ‌بندی</span>
+                                <span class="spec-value">قهوه‌ای طبیعی - مشکی</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">سطح مهارت</span>
+                                <span class="spec-value">مناسب برای مبتدی تا حرفه‌ای</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container">
+                </div>
+
+                <!-- تب نظرات -->
+                <div id="reviews" class="tab-content"
+                     style="display: {% if active_tab == 'reviews' %}block{% else %}none{% endif %};"
+                     role="tabpanel"
+                     aria-labelledby="reviews-tab">
+                    <div class="reviews-content">
+                        <div class="card bg-dark border-moka mb-4">
+                            <div class="card-body">
+                                <h3 class="text-white mb-3">ثبت نظر جدید</h3>
+
+                                <form method="POST" class="review-form"
+                                      action="{% url 'product_detail' product.slug %}"
+                                      data-user-authenticated="{{ user.is_authenticated|yesno:'true,false' }}">
+                                    {% csrf_token %}
+                                    <div class="mb-3">{{ form.comment }}</div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label text-white mb-2">امتیاز شما: <span class="text-danger">*</span></label>
+                                        <div class="rating-stars-input d-flex gap-2" role="radiogroup"
+                                             aria-label="امتیازدهی به محصول">
+                                            {% for i in "12345"|make_list %}
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="rating"
+                                                           id="star{{ forloop.counter }}"
+                                                           value="{{ forloop.counter }}"
+                                                           aria-label="امتیاز {{ forloop.counter }} از ۵">
+                                                    <label class="form-check-label text-moka fs-5"
+                                                           for="star{{ forloop.counter }}">
+                                                        <i class="bi bi-star"></i>
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-moka w-100" id="submit-review-btn">
+                                        <i class="bi bi-send me-2"></i> ثبت نظر
+                                    </button>
+                                </form>
+
+                                <div id="login-warning" class="login-warning-message" style="display: none;">
+                                    لطفاً ابتدا به حساب خود وارد شوید.
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- لیست نظرات -->
+                        <div class="reviews-list">
+                            <h3 class="text-white mb-4">
+                                نظرات کاربران
+                                <span class="badge bg-moka text-dark">{{ reviews_count }}</span>
+                            </h3>
+
+                            {% for review in reviews %}
+                                <div class="card border-moka bg-dark mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="bg-moka rounded-circle d-flex align-items-center justify-content-center"
+                                                     style="width: 50px; height: 50px;">
+                                                    <i class="bi bi-person-fill text-dark"></i>
+                                                </div>
+                                                <div>
+                                                    <h4 class="text-white mb-1">{{ review.user.username }}</h4>
+                                                    <div class="text-moka">
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= review.rating %}
+                                                                <i class="bi bi-star-fill"></i>
+                                                            {% else %}
+                                                                <i class="bi bi-star"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </div>
+                                                    <small class="text-muted">{{ review.created_at|timesince }}
+                                                        پیش</small>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-outline-moka btn-sm like-btn"
+                                                        aria-label="پسندیدن نظر">
+                                                    <i class="bi bi-hand-thumbs-up me-1"></i> <span>0</span>
+                                                </button>
+                                                {% if review.user == user %}
+                                                    <button class="btn btn-outline-danger btn-sm delete-review"
+                                                            data-review-id="{{ review.id }}"
+                                                            aria-label="حذف نظر">
+                                                        <i class="bi bi-trash"></i> حذف
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <p class="text-light mb-3">{{ review.comment }}</p>
+                                        {% if review.is_verified %}
+                                            <span class="badge bg-moka text-dark">
+                                                <i class="bi bi-patch-check me-1"></i> خریدار verified
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div class="text-center py-4">
+                                    <p class="text-muted">هنوز نظری ثبت نشده است</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

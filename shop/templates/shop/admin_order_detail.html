@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}جزئیات سفارش #{{ order.order_number }} - سازآرا{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb" style="padding: 0.75rem 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'index' %}" class="text-gold text-decoration-none">
+                            <i class="bi bi-house me-1"></i> خانه
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'admin_orders' %}" class="text-gold text-decoration-none">
+                            <i class="bi bi-gear me-1"></i> مدیریت سفارشات
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-light">
+                        <i class="bi bi-eye me-1"></i> جزئیات سفارش
+                    </li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="text-gold fw-bold mb-2">سفارش #{{ order.order_number }}</h1>
+                    <p class="text-light">مشاهده و مدیریت کامل سفارش</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge fs-6 bg-{% if order.status == 'pending' %}warning{% elif order.status == 'paid' %}success{% elif order.status == 'processing' %}info{% elif order.status == 'shipped' %}primary{% else %}secondary{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نمایش پیام‌ها -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <!-- سمت چپ: اطلاعات سفارش و محصولات -->
+        <div class="col-lg-8">
+            <!-- محصولات سفارش -->
+            <div class="card bg-dark border-gold mb-4">
+                <div class="card-header bg-transparent border-gold">
+                    <h5 class="text-gold mb-0">
+                        <i class="bi bi-bag me-2"></i>
+                        محصولات سفارش
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>محصول</th>
+                                    <th>قیمت واحد</th>
+                                    <th>تعداد</th>
+                                    <th>تخفیف</th>
+                                    <th>جمع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ item.product.image.url }}" 
+                                                 alt="{{ item.product.name }}"
+                                                 class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                            <div>
+                                                <strong class="text-light">{{ item.product.name }}</strong>
+                                                <div class="text-muted small">{{ item.product.category }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-light" dir="ltr">{{ item.unit_price|floatformat:0 }} تومان</td>
+                                    <td class="text-light">{{ item.quantity }}</td>
+                                    <td class="text-danger" dir="ltr">-{{ item.discount_amount|floatformat:0 }} تومان</td>
+                                    <td class="text-gold fw-bold" dir="ltr">{{ item.total_price|floatformat:0 }} تومان</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تغییر وضعیت سفارش -->
+            <div class="card bg-dark border-gold">
+                <div class="card-header bg-transparent border-gold">
+                    <h5 class="text-gold mb-0">
+                        <i class="bi bi-arrow-repeat me-2"></i>
+                        تغییر وضعیت سفارش
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-8">
+                                <select name="status" class="form-select bg-dark text-light border-secondary">
+                                    {% for status_value, status_label in order.STATUS_CHOICES %}
+                                        <option value="{{ status_value }}" {% if order.status == status_value %}selected{% endif %}>
+                                            {{ status_label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-warning w-100">
+                                    <i class="bi bi-check-lg me-2"></i>
+                                    بروزرسانی وضعیت
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- دکمه‌های سریع -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="btn-group w-100">
+                                {% if order.status != 'paid' %}
+                                <button type="button" class="btn btn-success btn-sm quick-status-btn" data-status="paid">
+                                    <i class="bi bi-credit-card me-1"></i>پرداخت شده
+                                </button>
+                                {% endif %}
+                                {% if order.status != 'processing' %}
+                                <button type="button" class="btn btn-info btn-sm quick-status-btn" data-status="processing">
+                                    <i class="bi bi-gear me-1"></i>در حال پردازش
+                                </button>
+                                {% endif %}
+                                {% if order.status != 'shipped' %}
+                                <button type="button" class="btn btn-primary btn-sm quick-status-btn" data-status="shipped">
+                                    <i class="bi bi-truck me-1"></i>ارسال شده
+                                </button>
+                                {% endif %}
+                                {% if order.status != 'delivered' %}
+                                <button type="button" class="btn btn-success btn-sm quick-status-btn" data-status="delivered">
+                                    <i class="bi bi-check-circle me-1"></i>تحویل داده شده
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- سمت راست: خلاصه اطلاعات -->
+        <div class="col-lg-4">
+            <!-- اطلاعات مشتری -->
+            <div class="card bg-dark border-gold mb-4">
+                <div class="card-header bg-transparent border-gold">
+                    <h5 class="text-gold mb-0">
+                        <i class="bi bi-person me-2"></i>
+                        اطلاعات مشتری
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="customer-info">
+                        <div class="mb-3">
+                            <strong class="text-light">نام کامل:</strong>
+                            <div class="text-gold">{{ order.full_name }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <strong class="text-light">ایمیل:</strong>
+                            <div class="text-gold">{{ order.email }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <strong class="text-light">تلفن:</strong>
+                            <div class="text-gold" dir="ltr">{{ order.phone }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <strong class="text-light">آدرس:</strong>
+                            <div class="text-gold">{{ order.address }}</div>
+                        </div>
+                        {% if order.province %}
+                        <div class="mb-3">
+                            <strong class="text-light">استان/شهر:</strong>
+                            <div class="text-gold">{{ order.province }} - {{ order.city }}</div>
+                        </div>
+                        {% endif %}
+                        {% if order.postal_code %}
+                        <div class="mb-3">
+                            <strong class="text-light">کد پستی:</strong>
+                            <div class="text-gold">{{ order.postal_code }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- خلاصه مالی -->
+            <div class="card bg-dark border-gold">
+                <div class="card-header bg-transparent border-gold">
+                    <h5 class="text-gold mb-0">
+                        <i class="bi bi-receipt me-2"></i>
+                        خلاصه مالی
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="order-summary">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-light">جمع کل:</span>
+                            <span class="text-light" dir="ltr">{{ order.subtotal|floatformat:0 }} تومان</span>
+                        </div>
+                        
+                        {% if order.discount_total > 0 %}
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-success">تخفیف:</span>
+                            <span class="text-success" dir="ltr">-{{ order.discount_total|floatformat:0 }} تومان</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-light">هزینه ارسال:</span>
+                            <span class="text-light" dir="ltr">{{ order.shipping_cost|floatformat:0 }} تومان</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-light">مالیات:</span>
+                            <span class="text-light" dir="ltr">{{ order.tax_amount|floatformat:0 }} تومان</span>
+                        </div>
+
+                        <hr class="border-secondary my-3">
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong class="text-gold">مبلغ نهایی:</strong>
+                            <strong class="text-gold" dir="ltr">{{ order.final_total|floatformat:0 }} تومان</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <span class="text-light">روش پرداخت:</span>
+                            <span class="text-light">{{ order.get_payment_method_display }}</span>
+                        </div>
+
+                        {% if order.paid_at %}
+                        <div class="d-flex justify-content-between mt-2">
+                            <span class="text-light">تاریخ پرداخت:</span>
+                            <span class="text-light">{{ order.paid_at|date:"Y/m/d - H:i" }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const quickButtons = document.querySelectorAll('.quick-status-btn');
+    
+    quickButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const newStatus = this.getAttribute('data-status');
+            const statusNames = {
+                'pending': 'در انتظار پرداخت',
+                'paid': 'پرداخت شده', 
+                'processing': 'در حال پردازش',
+                'shipped': 'ارسال شده',
+                'delivered': 'تحویل داده شده'
+            };
+            
+            if (confirm(`آیا از تغییر وضعیت سفارش به "${statusNames[newStatus]}" مطمئن هستید؟`)) {
+                updateOrderStatus(newStatus);
+            }
+        });
+    });
+    
+    function updateOrderStatus(newStatus) {
+        const form = document.querySelector('form');
+        const statusSelect = form.querySelector('select[name="status"]');
+
+        statusSelect.value = newStatus;
+
+        form.submit();
+    }
+});
+</script>
+{% endblock %}

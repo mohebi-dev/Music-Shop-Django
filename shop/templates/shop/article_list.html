@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مقالات موسیقی | آموزش‌ها و اخبار تخصصی | SazAra{% endblock %}
+
+{% block meta_description %}مقالات تخصصی موسیقی ✓ آموزش نواختن ساز ✓ اخبار موسیقی ✓ بررسی سازها ✓ مطالب آموزشی رایگان در فروشگاه سازآرا{% endblock %}
+
+{% block content %}
+    <div class="articles-list-page">
+
+        <section class="page-header bg-dark py-5">
+            <div class="container">
+                <div class="row justify-content-center text-center">
+                    <div class="col-lg-8">
+                        <h1 class="display-4 text-gold fw-bold mb-4">🎵 مقالات موسیقی</h1>
+                        <p class="lead text-light mb-4">
+                            جدیدترین مطالب آموزشی، اخبار و بررسی‌های تخصصی در دنیای موسیقی
+                        </p>
+
+                        <!-- نوار جستجو -->
+                        <div class="search-box mb-4">
+                            <form method="get" class="d-flex" role="search">
+                                <input type="text" name="q" class="form-control bg-dark text-light border-gold me-2"
+                                       placeholder="جستجو در مقالات..." value="{{ request.GET.q }}"
+                                       aria-label="جستجو در مقالات">
+                                <button type="submit" class="btn btn-gold" aria-label="انجام جستجو">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- فیلتر دسته‌بندی‌ها -->
+        <section class="categories-filter py-4 bg-dark-light">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="d-flex flex-wrap justify-content-center gap-3" role="tablist" aria-label="فیلتر دسته‌بندی مقالات">
+                            <a href="{% url 'article_list' %}"
+                               class="btn {% if not request.GET.category %}btn-gold{% else %}btn-outline-gold{% endif %} btn-sm"
+                               role="tab"
+                               aria-selected="{% if not request.GET.category %}true{% else %}false{% endif %}">
+                                همه مقالات
+                            </a>
+                            {% for cat_value, cat_name in category_choices %}
+                                <a href="?category={{ cat_value }}"
+                                   class="btn {% if request.GET.category == cat_value %}btn-gold{% else %}btn-outline-gold{% endif %} btn-sm"
+                                   role="tab"
+                                   aria-selected="{% if request.GET.category == cat_value %}true{% else %}false{% endif %}">
+                                    {{ cat_name }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- لیست مقالات -->
+        <section class="articles-grid py-5 articles-list-page">
+            <div class="container">
+                {% if articles %}
+                    <div class="row g-3 articles-list-row">
+                        {% for article in articles %}
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+                                <article class="article-card h-100">
+                                    <a href="{{ article.get_absolute_url }}" class="text-decoration-none">
+                                        <div class="card-image position-relative overflow-hidden rounded-3">
+                                            <img src="{{ article.image.url }}" alt="{{ article.title }} - مقاله آموزشی موسیقی"
+                                                 class="img-fluid w-100" style="height: 150px; object-fit: cover;">
+                                            <div class="card-overlay"></div>
+                                            <span class="category-badge position-absolute top-0 start-0 m-2">
+                                        {{ article.get_category_display }}
+                                    </span>
+                                        </div>
+
+                                        <div class="card-content p-3 bg-dark rounded-bottom-3">
+                                            <div class="article-meta d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-gold small">
+                                            <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                            {{ article.author.username }}
+                                        </span>
+                                                <span class="text-light small">
+                                            <i class="bi bi-calendar me-1" aria-hidden="true"></i>
+                                            {{ article.published_date|date:"Y/m/d" }}
+                                        </span>
+                                            </div>
+
+                                            <h2 class="article-title text-light mb-2"
+                                                style="font-size: 0.9rem; height: 40px; line-height: 1.2;">
+                                                {{ article.title }}
+                                            </h2>
+
+                                            <p class="article-excerpt text-light opacity-75 mb-3"
+                                               style="font-size: 0.75rem; height: 36px; line-height: 1.3;">
+                                                {{ article.summary|truncatewords:15 }}
+                                            </p>
+
+                                            <div class="article-footer d-flex justify-content-between align-items-center">
+                                        <span class="text-gold small">
+                                            <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                                            {{ article.view_count }} بازدید
+                                        </span>
+                                                <span class="read-more text-gold" style="font-size: 0.8rem;">
+                                            مطالعه مقاله <i class="bi bi-arrow-left"></i>
+                                        </span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </article>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- صفحه‌بندی -->
+                    {% if articles.has_other_pages %}
+                        <div class="row mt-5">
+                            <div class="col-12">
+                                <nav aria-label="صفحه‌بندی مقالات">
+                                    <ul class="pagination justify-content-center">
+                                        {% if articles.has_previous %}
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-gold border-gold"
+                                                   href="?page={{ articles.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+                                                   aria-label="صفحه قبلی">
+                                                    <i class="bi bi-chevron-right"></i>
+                                                </a>
+                                            </li>
+                                        {% endif %}
+
+                                        {% for num in articles.paginator.page_range %}
+                                            {% if articles.number == num %}
+                                                <li class="page-item active">
+                                                    <span class="page-link bg-gold border-gold text-dark" aria-current="page">{{ num }}</span>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item">
+                                                    <a class="page-link bg-dark text-gold border-gold"
+                                                       href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+                                                       aria-label="صفحه {{ num }}">
+                                                        {{ num }}
+                                                    </a>
+                                                </li>
+                                            {% endif %}
+                                        {% endfor %}
+
+                                        {% if articles.has_next %}
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-gold border-gold"
+                                                   href="?page={{ articles.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+                                                   aria-label="صفحه بعدی">
+                                                    <i class="bi bi-chevron-left"></i>
+                                                </a>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                {% else %}
+                    <!-- حالت عدم وجود مقاله -->
+                    <div class="row justify-content-center">
+                        <div class="col-lg-6 text-center py-5">
+                            <i class="bi bi-file-earmark-text display-1 text-gold mb-4" aria-hidden="true"></i>
+                            <h2 class="text-light mb-3">مقاله‌ای یافت نشد</h2>
+                            <p class="text-light opacity-75 mb-4">
+                                {% if request.GET.q %}
+                                    هیچ مقاله‌ای با عبارت "{{ request.GET.q }}" پیدا نشد
+                                {% elif request.GET.category %}
+                                    هیچ مقاله‌ای در دسته "{{ request.GET.category }}" پیدا نشد
+                                {% else %}
+                                    هنوز مقاله‌ای منتشر نشده است
+                                {% endif %}
+                            </p>
+                            <a href="{% url 'article_list' %}" class="btn btn-gold">مشاهده همه مقالات</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- CTA پایینی -->
+        <section class="newsletter-cta py-5 bg-gold">
+            <div class="container">
+                <div class="row justify-content-center text-center">
+                    <div class="col-lg-8">
+                        <h2 class="text-dark fw-bold mb-3">🎼 از جدیدترین مقالات باخبر شوید</h2>
+                        <p class="text-dark mb-4">با عضویت در خبرنامه، هیچ مقاله آموزشی را از دست ندهید</p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="{% url 'signup' %}" class="btn btn-dark btn-lg">عضویت رایگان</a>
+                            <a href="{% url 'index' %}" class="btn btn-outline-dark btn-lg">بازگشت به خانه</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}

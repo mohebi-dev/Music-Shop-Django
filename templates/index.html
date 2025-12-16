@@ -1,0 +1,654 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}فروشگاه اینترنتی سازهای موسیقی | سازآرا | خرید آنلاین ساز{% endblock %}
+
+{% block meta_description %}خرید آنلاین انواع سازهای موسیقی ✓ گیتار، پیانو، درام، میکروفون، تجهیزات استودیو ✓ ارسال
+    رایگان ✓ ضمانت اصل بودن کالا ✓ بهترین قیمت در فروشگاه سازآرا{% endblock %}
+
+{% block content %}
+    <!-- Smart Slider Section -->
+    <section id="music-slider" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000"
+             data-bs-pause="false" aria-label="اسلایدر محصولات موسیقی">
+        <!-- Indicators -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#music-slider" data-bs-slide-to="0" class="active"
+                    aria-label="اسلاید 1: سازهای زهی"></button>
+            <button type="button" data-bs-target="#music-slider" data-bs-slide-to="1"
+                    aria-label="اسلاید 2: پیانو و کیبورد"></button>
+            <button type="button" data-bs-target="#music-slider" data-bs-slide-to="2"
+                    aria-label="اسلاید 3: گیتار و بیس"></button>
+            <button type="button" data-bs-target="#music-slider" data-bs-slide-to="3"
+                    aria-label="اسلاید 4: تجهیزات استودیو"></button>
+        </div>
+
+        <div class="carousel-inner">
+            <!-- Slide 1 -->
+            <div class="carousel-item active">
+                <div class="slide-container">
+                    <img src="{% static 'images/violin.jpg' %}" alt="ویولن و سازهای زهی در فروشگاه سازآرا"
+                         class="slide-img">
+                    <div class="overlay"></div>
+                    <div class="container h-100 d-flex align-items-center justify-content-center">
+                        <div class="slide-content text-center">
+                            <h2 class="slide-subtitle">هنر خود را بیان کنید</h2>
+                            <h1 class="slide-title">سازهای زهی</h1>
+                            <p class="slide-description">
+                                با بهترین سازهای زهی اورجینال، نوای دلنشین موسیقی را خلق کنید
+                            </p>
+                            <a href="{% url 'category_products' 'strings' %}" class="slide-button">مشاهده سازهای زهی</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="carousel-item">
+                <div class="slide-container">
+                    <img src="{% static 'images/slid2.jpg' %}" alt="پیانو و کیبوردهای حرفه‌ای در سازآرا"
+                         class="slide-img">
+                    <div class="overlay"></div>
+                    <div class="container h-100 d-flex align-items-center justify-content-start">
+                        <div class="slide-content text-start">
+                            <h2 class="slide-subtitle">لذت نواختن حرفه‌ای</h2>
+                            <h1 class="slide-title">پیانو و کیبورد</h1>
+                            <p class="slide-description">
+                                از پیانوهای دیجیتال تا گرندپیانوهای حرفه‌ای، همراه با گارانتی معتبر
+                            </p>
+                            <a href="{% url 'category_products' 'keyboards-pianos' %}" class="slide-button">خرید
+                                پیانو</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="carousel-item">
+                <div class="slide-container">
+                    <img src="{% static 'images/gitarre.jpg' %}" alt="گیتار و بیس در فروشگاه سازهای موسیقی"
+                         class="slide-img">
+                    <div class="overlay"></div>
+                    <div class="container h-100 d-flex align-items-center justify-content-end">
+                        <div class="slide-content text-end">
+                            <h2 class="slide-subtitle">احساس ریتم را تجربه کنید</h2>
+                            <h1 class="slide-title">گیتار و بیس</h1>
+                            <p class="slide-description">
+                                متنوع‌ترین مجموعه گیتارهای کلاسیک، آکوستیک و الکتریک در ایران
+                            </p>
+                            <a href="{% url 'category_products' 'strings' %}" class="slide-button">انتخاب گیتار</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4 -->
+            <div class="carousel-item">
+                <div class="slide-container">
+                    <img src="{% static 'images/slid4.jpg' %}" alt="تجهیزات استودیو و ضبط صدا در سازآرا"
+                         class="slide-img">
+                    <div class="overlay"></div>
+                    <div class="container h-100 d-flex align-items-center justify-content-center">
+                        <div class="slide-content text-center">
+                            <h2 class="slide-subtitle">ضبط حرفه‌ای صدا</h2>
+                            <h1 class="slide-title">تجهیزات استودیو</h1>
+                            <p class="slide-description">
+                                کامل‌ترین تجهیزات استودیویی برای ضبط، میکس و مسترینگ حرفه‌ای
+                            </p>
+                            <a href="{% url 'category_products' 'studio-equipment' %}" class="slide-button">مشاهده
+                                تجهیزات</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#music-slider" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">قبلی</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#music-slider" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">بعدی</span>
+        </button>
+    </section>
+
+    <!-- بخش دسته‌بندی محصولات -->
+    <section class="product-categories text-center py-4" id="products-section" aria-labelledby="categories-heading">
+        <div class="mb-4">
+            <h2 id="categories-heading" class="text-gold fw-bold">دسته‌بندی محصولات سازآرا</h2>
+            <p class="text-light small mt-5">
+                با انتخاب دسته‌بندی مورد نظر، سریع‌تر به ساز یا تجهیزات دلخواه‌تون برسید. هر بخش با دقت و عشق به موسیقی
+                طراحی شده.
+            </p>
+        </div>
+
+        <div class="container">
+            <div class="row justify-content-center">
+
+                <!-- 🎼 تارها -->
+                <div class="col-2 mb-4">
+                    <a href="{% url 'category_products' 'strings' %}"
+                       class="category-card d-block text-center text-decoration-none"
+                       aria-label="دسته‌بندی تارها و سازهای زهی">
+                        <div class="category-image"
+                             style="background-image: url('{% static "images/categories/guitar.jpg" %}');">
+                            <i class="category-icon bi bi-music-note-list"></i>
+                        </div>
+                        <div class="category-label">تارها <span class="arrow">→</span></div>
+                    </a>
+                </div>
+
+                <!-- 🥁 پرکاشن و درام -->
+                <div class="col-2 mb-4">
+                    <a href="{% url 'category_products' 'percussion-drums' %}"
+                       class="category-card d-block text-center text-decoration-none"
+                       aria-label="دسته‌بندی پرکاشن و درام">
+                        <div class="category-image"
+                             style="background-image: url('{% static "images/categories/drum.jpg" %}');">
+                            <i class="category-icon bi bi-dribbble"></i>
+                        </div>
+                        <div class="category-label">پرکاشن و درام <span class="arrow">→</span></div>
+                    </a>
+                </div>
+
+                <!-- 🎹 کیبورد و پیانو -->
+                <div class="col-2 mb-4">
+                    <a href="{% url 'category_products' 'keyboards-pianos' %}"
+                       class="category-card d-block text-center text-decoration-none"
+                       aria-label="دسته‌بندی کیبورد و پیانو">
+                        <div class="category-image"
+                             style="background-image: url('{% static "images/categories/piano.jpg" %}');">
+                            <i class="category-icon bi bi-music-note"></i>
+                        </div>
+                        <div class="category-label">کیبورد و پیانو <span class="arrow">→</span></div>
+                    </a>
+                </div>
+
+                <!-- 🎤 میکروفون‌ها -->
+                <div class="col-2 mb-4">
+                    <a href="{% url 'category_products' 'microphones' %}"
+                       class="category-card d-block text-center text-decoration-none"
+                       aria-label="دسته‌بندی میکروفون‌ها">
+                        <div class="category-image"
+                             style="background-image: url('{% static "images/categories/microphon.jpg" %}');">
+                            <i class="category-icon bi bi-mic"></i>
+                        </div>
+                        <div class="category-label">میکروفون‌ها <span class="arrow">→</span></div>
+                    </a>
+                </div>
+
+                <!-- 🎧 هدفون‌ها -->
+                <div class="col-2 mb-4">
+                    <a href="{% url 'category_products' 'headphones' %}"
+                       class="category-card d-block text-center text-decoration-none"
+                       aria-label="دسته‌بندی هدفون‌ها">
+                        <div class="category-image"
+                             style="background-image: url('{% static "images/categories/headphons.jpg" %}');">
+                            <i class="category-icon bi bi-headphones"></i>
+                        </div>
+                        <div class="category-label">هدفون‌ها <span class="arrow">→</span></div>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- دکمه مشاهده همه محصولات -->
+            <div class="text-center mt-5">
+                <a href="{% url 'all_products' %}" class="btn-view-all-products"
+                   aria-label="مشاهده همه محصولات فروشگاه سازآرا">
+                    <span>مشاهده همه محصولات سازآرا</span>
+                    <i class="bi bi-arrow-left me-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش مزایا -->
+    <section class="benefits-section bg-dark" id="features-section" aria-labelledby="benefits-heading">
+        <div class="container">
+            <div class="section-header text-center mb-4">
+                <h2 id="benefits-heading" class="section-title fw-bold text-gold mb-2">چرا از سازارا خرید کنیم؟</h2>
+                <p class="section-subtitle text-light">مزایای منحصربه‌فرد خرید از بزرگترین فروشگاه سازهای موسیقی</p>
+            </div>
+
+            <div class="benefits-container">
+                <div class="benefits-row">
+                    <!-- مزیت ۱ -->
+                    <div class="benefit-card-compact">
+                        <div class="benefit-icon-compact">
+                            <i class="bi bi-truck text-gold" aria-hidden="true"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h3 class="benefit-title-compact">ارسال رایگان</h3>
+                            <p class="benefit-description-compact">خریدهای بالای ۱میلیون</p>
+                        </div>
+                    </div>
+
+                    <!-- مزیت ۲ -->
+                    <div class="benefit-card-compact">
+                        <div class="benefit-icon-compact">
+                            <i class="bi bi-shield-check text-gold" aria-hidden="true"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h3 class="benefit-title-compact">ضمانت اصل</h3>
+                            <p class="benefit-description-compact">گارانتی معتبر</p>
+                        </div>
+                    </div>
+
+                    <!-- مزیت ۳ -->
+                    <div class="benefit-card-compact">
+                        <div class="benefit-icon-compact">
+                            <i class="bi bi-headphones text-gold" aria-hidden="true"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h3 class="benefit-title-compact">پشتیبانی ۲۴h</h3>
+                            <p class="benefit-description-compact">تلفنی و آنلاین</p>
+                        </div>
+                    </div>
+
+                    <!-- مزیت ۴ -->
+                    <div class="benefit-card-compact">
+                        <div class="benefit-icon-compact">
+                            <i class="bi bi-arrow-clockwise text-gold" aria-hidden="true"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h3 class="benefit-title-compact">بازگشت ۷ روزه</h3>
+                            <p class="benefit-description-compact">امکان بازگشت کالا</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش جدیدترین ها -->
+    <section class="products-section py-5" id="newest-products" aria-labelledby="newest-heading">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 id="newest-heading" class="section-title fw-bold text-gold mb-3">جدیدترین ها</h2>
+                <p class="section-subtitle text-light">تازه‌ترین محصولات وارد شده به فروشگاه</p>
+            </div>
+
+            <div class="products-scroll-container">
+                <div class="products-scroll-wrapper">
+                    <!-- دکمه‌های اسکرول -->
+                    <button class="scroll-btn scroll-btn-prev" aria-label="محصولات قبلی">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <button class="scroll-btn scroll-btn-next" aria-label="محصولات بعدی">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <div class="row g-4 products-row">
+                        <!-- فقط محصولات داینامیک -->
+                        {% for product in newest_products %}
+                            <div class="col-md-6 col-lg-3">
+                                <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none">
+                                    <div class="product-card">
+                                        <div class="product-image">
+                                            <img src="{{ product.image.url }}"
+                                                 alt="{{ product.name }} - {{ product.category }}"
+                                                 class="img-fluid">
+                                            <!-- آیکون علاقه‌مندی -->
+                                            <a href="{% url 'simple_wishlist' product.id %}"
+                                               class="wishlist-icon text-decoration-none"
+                                               aria-label="افزودن {{ product.name }} به علاقه‌مندی‌ها">
+                                                <i class="bi bi-heart"></i>
+                                            </a>
+                                            <span class="product-badge new">جدید</span>
+                                        </div>
+                                        <div class="product-info">
+                                            <h3 class="product-title">{{ product.name }}</h3>
+                                            <p class="product-category">{{ product.category }}</p>
+                                            <div class="product-price">
+                                                <span class="current-price">{{ product.price }} تومان</span>
+                                            </div>
+                                            <button class="btn-add-to-cart" data-product-id="{{ product.id }}"
+                                                    aria-label="افزودن {{ product.name }} به سبد خرید">
+                                                افزودن به سبد خرید
+                                            </button>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'newest_products' %}" class="btn-view-all" aria-label="مشاهده همه محصولات جدید">مشاهده
+                    همه جدیدترین ها</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش پرفروش ترین ها -->
+    <section class="products-section py-5 bg-dark" id="bestseller-products" aria-labelledby="bestseller-heading">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 id="bestseller-heading" class="section-title fw-bold text-gold mb-3">پرفروش ترین ها</h2>
+                <p class="section-subtitle text-light">محبوب‌ترین محصولات میان مشتریان</p>
+            </div>
+
+            <div class="products-scroll-container">
+                <div class="products-scroll-wrapper">
+                    <!-- دکمه‌های اسکرول -->
+                    <button class="scroll-btn scroll-btn-prev" aria-label="محصولات پرفروش قبلی">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <button class="scroll-btn scroll-btn-next" aria-label="محصولات پرفروش بعدی">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <div class="row g-4 products-row">
+                        <!-- محصولات پرفروش -->
+                        {% for product in bestseller_products %}
+                            <div class="col-md-6 col-lg-3">
+                                <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none">
+                                    <div class="product-card">
+                                        <div class="product-image">
+                                            <img src="{{ product.image.url }}"
+                                                 alt="{{ product.name }} - {{ product.category }}"
+                                                 class="img-fluid">
+                                            <!-- آیکون علاقه‌مندی -->
+                                            <a href="{% url 'simple_wishlist' product.id %}"
+                                               class="wishlist-icon text-decoration-none"
+                                               aria-label="افزودن {{ product.name }} به علاقه‌مندی‌ها">
+                                                {% if product.id in wishlist_status %}
+                                                    <i class="bi bi-heart-fill text-danger"></i>
+                                                {% else %}
+                                                    <i class="bi bi-heart"></i>
+                                                {% endif %}
+                                            </a>
+                                            <span class="product-badge bestseller">پرفروش</span>
+                                        </div>
+                                        <div class="product-info">
+                                            <h3 class="product-title">{{ product.name }}</h3>
+                                            <p class="product-category">{{ product.category }}</p>
+                                            <div class="product-price">
+                                                <span class="current-price">{{ product.price }} تومان</span>
+                                            </div>
+                                            <button class="btn-add-to-cart" data-product-id="{{ product.id }}"
+                                                    aria-label="افزودن {{ product.name }} به سبد خرید">
+                                                افزودن به سبد خرید
+                                            </button>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'bestseller_products' %}" class="btn-view-all" aria-label="مشاهده همه محصولات پرفروش">مشاهده
+                    همه پرفروش‌ترین ها</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش تخفیف ها -->
+    <section class="products-section py-5" id="discount-products" aria-labelledby="discount-heading">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 id="discount-heading" class="section-title fw-bold text-gold mb-3">تخفیف ها</h2>
+                <p class="section-subtitle text-light">فرصت‌های استثنایی برای خرید</p>
+            </div>
+
+            <div class="products-scroll-container">
+                <div class="products-scroll-wrapper">
+                    <!-- دکمه‌های اسکرول -->
+                    <button class="scroll-btn scroll-btn-prev" aria-label="محصولات تخفیف‌دار قبلی">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <button class="scroll-btn scroll-btn-next" aria-label="محصولات تخفیف‌دار بعدی">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <div class="row g-4 products-row">
+                        <!-- محصولات تخفیف‌دار -->
+                        {% for product in discount_products %}
+                            <div class="col-md-6 col-lg-3">
+                                <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none">
+                                    <div class="product-card">
+                                        <div class="product-image">
+                                            <img src="{{ product.image.url }}"
+                                                 alt="{{ product.name }} - {{ product.category }} با تخفیف {{ product.discount_percent }} درصد"
+                                                 class="img-fluid">
+                                            <!-- آیکون علاقه‌مندی -->
+                                            <a href="{% url 'simple_wishlist' product.id %}"
+                                               class="wishlist-icon text-decoration-none"
+                                               aria-label="افزودن {{ product.name }} به علاقه‌مندی‌ها">
+                                                {% if product.id in wishlist_status %}
+                                                    <i class="bi bi-heart-fill text-danger"></i>
+                                                {% else %}
+                                                    <i class="bi bi-heart"></i>
+                                                {% endif %}
+                                            </a>
+                                            <span class="product-badge discount">{{ product.discount_percent }}٪</span>
+                                        </div>
+                                        <div class="product-info">
+                                            <h3 class="product-title">{{ product.name }}</h3>
+                                            <p class="product-category">{{ product.category }}</p>
+                                            <div class="product-price">
+                                                <span class="old-price">{{ product.price }} تومان</span>
+                                                <span class="current-price">{{ product.discounted_price }} تومان</span>
+                                            </div>
+                                            <button class="btn-add-to-cart" data-product-id="{{ product.id }}"
+                                                    aria-label="افزودن {{ product.name }} به سبد خرید">
+                                                افزودن به سبد خرید
+                                            </button>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'discount_products' %}" class="btn-view-all" aria-label="مشاهده همه محصولات تخفیف‌دار">مشاهده
+                    همه تخفیف‌ها</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش مقالات -->
+    <section class="articles-section bg-dark py-4" id="articles-section" aria-labelledby="articles-heading">
+        <div class="container">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 id="articles-heading" class="section-title fw-bold text-gold mb-1">آخرین مقالات</h2>
+                    <p class="section-subtitle text-light">مطالب آموزشی موسیقی</p>
+                </div>
+                <a href="{% url 'article_list' %}" class="btn-view-all" aria-label="مشاهده همه مقالات موسیقی">همه ←</a>
+            </div>
+
+            <div class="articles-container">
+                <div class="row g-3">
+                    {% for article in articles %}
+                        <div class="col-lg-2 col-md-4 col-sm-6 col-6">
+                            <div class="article-card-home"
+                                 style="background: #1a1a1a; border-radius: 8px; overflow: hidden; border: 1px solid rgba(212,175,55,0.3); transition: all 0.3s ease; height: 100%;">
+                                <a href="{% url 'article_detail' article.slug %}" class="text-decoration-none"
+                                   style="display: block; height: 100%;"
+                                   aria-label="مقاله: {{ article.title }}">
+                                    <div style="height: 120px; overflow: hidden;">
+                                        <img src="{{ article.image.url }}"
+                                             alt="{{ article.title }} - مقاله آموزشی موسیقی"
+                                             style="height: 120px; object-fit: cover; width: 100%; display: block;">
+                                    </div>
+                                    <div style="padding: 12px;">
+                                        <h3 style="font-size: 0.85rem; height: 40px; overflow: hidden; line-height: 1.3; margin: 0 0 8px 0; color: white; font-weight: bold;">
+                                            {{ article.title }}
+                                        </h3>
+                                        <p style="font-size: 0.75rem; height: 36px; overflow: hidden; line-height: 1.3; margin: 0 0 8px 0; color: #ccc;">
+                                            {{ article.summary|truncatewords:4 }}
+                                        </p>
+                                        <div style="font-size: 0.7rem; display: flex; justify-content: space-between;">
+                                            <span style="color: #D4AF37;">{{ article.author.username }}</span>
+                                            <span style="color: #888;">{{ article.published_date|date:"Y/m/d" }}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- فوتر اصلی -->
+    <footer class="footer-section pt-5 mt-5" id="contact-section" role="contentinfo">
+        <!-- موج تزئینی -->
+        <div class="footer-wave"></div>
+
+        <!-- نت‌های موسیقی متحرک -->
+        <div class="music-notes">
+            <div class="note note-1">♪</div>
+            <div class="note note-2">♫</div>
+            <div class="note note-3">🎵</div>
+            <div class="note note-4">🎶</div>
+            <div class="note note-5">♪</div>
+        </div>
+
+        <div class="container position-relative">
+            <!-- محتوای اصلی فوتر -->
+            <div class="row pb-4">
+                <!-- درباره ما -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="music-icon">
+                            <i class="bi-music-note-beamed"></i>
+                        </div>
+                        <h3 class="text-gold fw-bold me-3 mb-0">سازآرا</h3>
+                    </div>
+                    <p class="text-light">
+                        بزرگترین فروشگاه تخصصی سازهای موسیقی در ایران. با همکاری و مشورت بزرگترین اساتید حاضر در زمینه
+                        واردات و فروش
+                        سازهای اورجینال و با کیفیت جهانی.
+                    </p>
+                </div>
+
+                <!-- لینک‌های سریع -->
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h4 class="text-gold fw-bold mb-3">دسترسی سریع</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'index' %}"><i class="bi-chevron-left"></i> صفحه اصلی</a></li>
+                        <li><a href="{% url 'index' %}#products-section"><i class="bi-chevron-left"></i> دسته‌بندی
+                            محصولات</a></li>
+                        <li><a href="{% url 'article_list' %}"><i class="bi-chevron-left"></i> مقالات</a></li>
+                        <li><a href="{% url 'index' %}#contact-section"><i class="bi-chevron-left"></i> تماس با ما</a>
+                        </li>
+                        <li><a href="{% url 'dashboard' %}"><i class="bi-chevron-left"></i> حساب کاربری</a></li>
+                    </ul>
+                </div>
+
+                <!-- دسته‌بندی‌ها -->
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h4 class="text-gold fw-bold mb-3">دسته‌بندی‌ها</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'category_products' 'strings' %}"><i class="bi-chevron-left"></i> تارها</a>
+                        </li>
+                        <li><a href="{% url 'category_products' 'percussion-drums' %}"><i class="bi-chevron-left"></i>
+                            پرکاشن و درام</a></li>
+                        <li><a href="{% url 'category_products' 'keyboards-pianos' %}"><i class="bi-chevron-left"></i>
+                            کیبورد و پیانو</a></li>
+                        <li><a href="{% url 'category_products' 'microphones' %}"><i class="bi-chevron-left"></i>
+                            میکروفون‌ها</a></li>
+                        <li><a href="{% url 'category_products' 'headphones' %}"><i class="bi-chevron-left"></i>
+                            هدفون‌ها</a></li>
+                    </ul>
+                </div>
+
+                <!-- شبکه‌های اجتماعی و پشتیبانی -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="newsletter-form text-center">
+                        <h4 class="text-gold fw-bold mb-3">ما را دنبال کنید</h4>
+                        <p class="text-light small mb-4">
+                            از آخرین اخبار و محصولات جدید با خبر شوید
+                        </p>
+
+                        <!-- شبکه‌های اجتماعی -->
+                        <div class="social-links mb-3">
+                            <!-- اینستاگرام -->
+                            <a href="https://instagram.com/sazara.music" target="_blank" class="social-link"
+                               title="اینستاگرام سازآرا" aria-label="صفحه اینستاگرام سازآرا">
+                                <i class="bi-instagram"></i>
+                            </a>
+
+                            <!-- تلگرام -->
+                            <a href="https://t.me/sazara_music" target="_blank" class="social-link"
+                               title="کانال تلگرام سازآرا"
+                               aria-label="کانال تلگرام سازآرا">
+                                <i class="bi-telegram"></i>
+                            </a>
+
+                            <!-- واتساپ -->
+                            <a href="https://wa.me/989120000000" target="_blank" class="social-link"
+                               title="واتساپ سازآرا"
+                               aria-label="واتساپ سازآرا">
+                                <i class="bi-whatsapp"></i>
+                            </a>
+
+                            <!-- آپارات -->
+                            <a href="https://www.aparat.com/sazara.music" target="_blank" class="social-link"
+                               title="کانال آپارات سازآرا" aria-label="کانال آپارات سازآرا">
+                                <i class="bi-play-circle"></i>
+                            </a>
+
+                            <!-- یوتیوب -->
+                            <a href="https://youtube.com/@sazara.music" target="_blank" class="social-link"
+                               title="کانال یوتیوب سازآرا" aria-label="کانال یوتیوب سازآرا">
+                                <i class="bi-youtube"></i>
+                            </a>
+
+                            <!-- آدرس -->
+                            <a href="https://maps.google.com/?q=تهران، خیابان ولیعصر، پلاک ۱۲۳" target="_blank"
+                               class="social-link" title="آدرس فروشگاه سازآرا" aria-label="آدرس فروشگاه سازآرا">
+                                <i class="bi-geo-alt"></i>
+                            </a>
+                        </div>
+
+                        <!-- بخش پشتیبانی آنلاین -->
+                        <div class="support-section">
+                            <p class="text-light mb-1" style="font-size: 0.7rem;">پشتیبانی آنلاین</p>
+                            <a href="tel:+982112345678" class="support-phone text-gold text-decoration-none"
+                               style="font-size: 0.8rem; font-weight: 500;"
+                               aria-label="تماس با پشتیبانی سازآرا">
+                                <i class="bi-telephone-fill me-1"></i>
+                                ۰۲۱ - ۱۲۳۴۵۶۷۸
+                            </a>
+                            <p class="text-light mt-1 mb-0" style="font-size: 0.6rem;">
+                                پاسخگوی شما در ۲۴ ساعت شبانه‌روز
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش پایینی -->
+            <div class="footer-bottom mt-4">
+                <div class="container py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center text-md-start">
+                            <p class="text-light mb-0 small">
+                                © ۱۴۰۴ سازآرا. تمامی حقوق محفوظ است.
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-center text-md-end">
+                            <p class="text-light mb-0 small">
+                                طراحی شده باعشق<i class="bi-heart-fill text-danger"></i> برای جامعه موسیقی ایران
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+{% endblock %}

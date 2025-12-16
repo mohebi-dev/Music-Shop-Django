@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}سبد خرید - سازآرا{% endblock %}
+
+{% block content %}
+    <div class="container py-5 mt-4">
+
+        <div class="row mb-4">
+            <div class="col-12">
+
+                <nav class="breadcrumb-nav">
+                    <a href="{% url 'index' %}" class="breadcrumb-link">
+                        <i class="bi bi-house me-1"></i>خانه
+                    </a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">سبد خرید</span>
+                </nav>
+
+                <h1 class="text-gold fw-bold mb-3">سبد خرید شما</h1>
+                <p class="text-light">مدیریت محصولات انتخابی و ادامه فرآیند خرید</p>
+            </div>
+        </div>
+
+        {% if cart_items %}
+            <div class="row">
+                <!-- لیست محصولات -->
+                <div class="col-lg-8 mb-4">
+                    <div class="card bg-dark border-gold">
+                        <div class="card-header bg-transparent border-gold">
+                            <h5 class="text-gold mb-0">
+                                <i class="bi bi-cart3 me-2"></i>
+                                محصولات انتخابی (<span id="cart-total-items">{{ cart.total_items }}</span> عدد)
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            {% for item in cart_items %}
+                                <div class="cart-item border-bottom border-secondary p-3" data-item-id="{{ item.id }}">
+                                    <div class="row align-items-center">
+                                        <!-- تصویر محصول -->
+                                        <div class="col-3 col-md-2">
+                                            <img src="{{ item.product.image.url }}"
+                                                 alt="{{ item.product.name }}"
+                                                 class="img-fluid rounded"
+                                                 style="max-height: 80px; object-fit: cover;">
+                                        </div>
+
+                                        <!-- اطلاعات محصول -->
+                                        <div class="col-5 col-md-6">
+                                            <h6 class="text-light mb-1">{{ item.product.name }}</h6>
+                                            <p class="text-muted small mb-1">{{ item.product.category }}</p>
+
+                                            {% if item.product.discount_percent > 0 %}
+                                                <div class="d-flex align-items-center gap-2">
+                                                <span class="text-danger small">
+                                                    <s>{{ item.product.price|floatformat:0 }} تومان</s>
+                                                </span>
+                                                    <span class="text-success small fw-bold" dir="ltr">
+                                                    {{ item.product.discounted_price|floatformat:0 }} تومان
+                                                </span>
+                                                    <span class="badge bg-danger small">
+                                                    {{ item.product.discount_percent }}% تخفیف
+                                                </span>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-light fw-bold" dir="ltr">
+                                                {{ item.product.price|floatformat:0 }} تومان
+                                            </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- کنترل تعداد -->
+                                        <div class="col-4 col-md-3">
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <div class="qty-controls d-flex align-items-center border border-secondary rounded">
+                                                    <button class="btn btn-sm btn-outline-gold qty-btn decrease"
+                                                            data-item-id="{{ item.id }}"
+                                                            data-action="decrease">
+                                                        <i class="bi bi-dash"></i>
+                                                    </button>
+                                                    <span class="text-light mx-2 qty-display"
+                                                          id="qty-{{ item.id }}"
+                                                          dir="ltr"
+                                                          data-current-qty="{{ item.quantity }}">
+                                                    {{ item.quantity }}
+                                                </span>
+                                                    <button class="btn btn-sm btn-outline-gold qty-btn increase"
+                                                            data-item-id="{{ item.id }}"
+                                                            data-action="increase">
+                                                        <i class="bi bi-plus"></i>
+                                                    </button>
+                                                </div>
+                                                <button class="btn btn-outline-danger btn-sm remove-item ms-2"
+                                                        data-item-id="{{ item.id }}"
+                                                        data-action="remove">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="text-end mt-2">
+                                                <strong class="text-gold">
+                                                    جمع: <span id="item-total-{{ item.id }}"
+                                                               dir="ltr">{{ item.total_price|floatformat:0 }}</span>
+                                                    تومان
+                                                </strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- وضعیت موجودی -->
+                                    {% if not item.is_available %}
+                                        <div class="row mt-2">
+                                            <div class="col-12">
+                                                <div class="alert alert-warning py-1 mb-0 small">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                                    {% if item.quantity > item.product.stock %}
+                                                        فقط {{ item.product.stock }} عدد در انبار موجود است
+                                                    {% else %}
+                                                        این محصول در حال حاضر موجود نیست
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- خلاصه سبد خرید -->
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-gold sticky-top" style="top: 100px;">
+                        <div class="card-header bg-transparent border-gold">
+                            <h5 class="text-gold mb-0">
+                                <i class="bi bi-receipt me-2"></i>
+                                خلاصه سفارش
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-light">جمع کل:</span>
+                                <span class="text-light" id="cart-subtotal" dir="ltr">
+                                {{ cart.subtotal|floatformat:0 }} تومان
+                            </span>
+                            </div>
+
+                            {% if cart.total_discount > 0 %}
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-success">تخفیف:</span>
+                                    <span class="text-success" id="cart-discount" dir="ltr">
+                                    -{{ cart.total_discount|floatformat:0 }} تومان
+                                </span>
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-light">هزینه ارسال:</span>
+                                <span class="text-light">رایگان</span>
+                            </div>
+
+                            <hr class="border-secondary">
+
+                            <div class="d-flex justify-content-between mb-4">
+                                <strong class="text-gold">مبلغ قابل پرداخت:</strong>
+                                <strong class="text-gold" id="cart-total" dir="ltr">
+                                    {{ cart.final_total|floatformat:0 }} تومان
+                                </strong>
+                            </div>
+
+                            <!-- دکمه‌های اقدام -->
+                            <div class="d-grid gap-2">
+                                {% if cart_items|length > 0 %}
+                                    {% with all_available=cart_items|dictsort:"is_available"|first %}
+                                        {% if all_available.is_available %}
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <a href="{% url 'checkout' %}" class="btn btn-gold btn-lg w-100">
+                                                        <i class="bi bi-credit-card me-2"></i>
+                                                        تسویه حساب
+                                                    </a>
+                                                </div>
+                                                <div class="col-6">
+                                                    <a href="{% url 'index' %}"
+                                                       class="btn btn-outline-gold btn-lg w-100">
+                                                        <i class="bi bi-arrow-left me-2"></i>
+                                                        ادامه خرید
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <button class="btn btn-warning btn-lg" disabled>
+                                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                                برخی محصولات ناموجود هستند
+                                            </button>
+                                            <a href="{% url 'index' %}" class="btn btn-outline-gold">
+                                                <i class="bi bi-arrow-left me-2"></i>
+                                                ادامه خرید
+                                            </a>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- سبد خرید خالی -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card bg-dark border-gold">
+                        <div class="card-body text-center py-5">
+                            <div class="empty-cart-icon mb-4">
+                                <i class="bi bi-cart-x text-muted" style="font-size: 4rem;"></i>
+                            </div>
+                            <h3 class="text-light mb-3">سبد خرید شما خالی است</h3>
+                            <p class="text-muted mb-4">می‌توانید از محصولات متنوع ما دیدن کنید</p>
+                            <a href="{% url 'index' %}" class="btn btn-gold btn-lg">
+                                <i class="bi bi-bag me-2"></i>
+                                مشاهده محصولات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
